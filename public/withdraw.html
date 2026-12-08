@@ -1,0 +1,1506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Withdraw</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #f3f4fb;
+    font-family: Arial, sans-serif;
+    color: #182132;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    padding: 16px;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+header a {
+    color: #182132;
+    font-size: 28px;
+    text-decoration: none;
+}
+
+.refresh {
+    background: none;
+    border: 0;
+    color: #c51032;
+    font-weight: bold;
+}
+
+/* BALANCE CARD */
+
+.balance-card {
+    background: linear-gradient(120deg,#ff2638,#a9082c);
+    color: white;
+    border-radius: 27px;
+    padding: 28px 22px;
+    box-shadow: 0 15px 30px #c5103225;
+}
+
+.balance-card h1 {
+    font-size: 36px;
+    margin: 18px 0;
+}
+
+.balance-card small {
+    letter-spacing: 5px;
+}
+
+/* PAYMENT METHODS */
+
+.methods {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin: 22px 0;
+}
+
+.method {
+    border: 1px solid #e1e3e9;
+    background: white;
+    border-radius: 18px;
+    padding: 18px 4px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #263044;
+}
+
+.method.active {
+    background: linear-gradient(120deg,#ff2638,#b7092e);
+    color: white;
+    border-color: transparent;
+}
+
+/* CARDS */
+
+.card {
+    background: white;
+    border: 1px solid #e3e5eb;
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 22px #18213208;
+}
+
+label {
+    display: block;
+    color: #697386;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 13px;
+}
+
+input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    padding: 13px 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #182132;
+}
+
+#accountFields input {
+    border-bottom: 1px solid #e1e3e9;
+    margin-bottom: 18px;
+}
+
+#accountFields input:focus {
+    border-bottom-color: #c51032;
+}
+
+#accountFields small {
+    color: #697386;
+    font-size: 12px;
+}
+
+/* AMOUNT */
+
+.amount-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.amount-box span {
+    color: #c51032;
+    font-size: 23px;
+    font-weight: 900;
+}
+
+.amount-box input {
+    min-width: 0;
+    font-size: 20px;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #697386;
+}
+
+.row strong {
+    color: #c51032;
+}
+
+.max-btn {
+    background: transparent;
+    color: #c51032;
+    border: 1px solid #c51032;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.submit {
+    width: 100%;
+    border: 0;
+    color: white;
+    background: linear-gradient(120deg,#ff2638,#a9082c);
+    padding: 22px 10px;
+    border-radius: 19px;
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.submit:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.rules p {
+    font-size: 13px;
+    color: #697386;
+    line-height: 1.8;
+    margin-bottom: 8px;
+}
+
+.rules strong {
+    color: #c51032;
+}
+
+#msg {
+    text-align: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* HISTORY */
+
+.history-title {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.history-item {
+    border-bottom: 1px solid #e9ebf1;
+    padding: 14px 0;
+    font-size: 14px;
+}
+
+.history-item small {
+    display: block;
+    color: #939ba8;
+    margin-top: 8px;
+}
+
+.pending {
+    color: #d78b12 !important;
+}
+
+.approved {
+    color: #15994d !important;
+}
+
+.rejected {
+    color: #c51032 !important;
+}
+
+/* =========================================
+   PREMIUM AUTOMATIC INFORMATION POPUP
+========================================= */
+
+.popup {
+    width: calc(100% - 30px);
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    margin: auto;
+    border-radius: 27px;
+    border: 2px solid #c89c45;
+    background: radial-gradient(
+        ellipse at top,
+        #54202d,
+        #17090e 65%
+    );
+    color: white;
+    box-shadow:
+        0 0 40px #dba63b40,
+        0 25px 80px #0009;
+}
+
+.popup[open] {
+    animation: popupOpen .35s ease-out;
+}
+
+.popup::backdrop {
+    background: rgba(10,0,5,.85);
+    backdrop-filter: blur(8px);
+}
+
+@keyframes popupOpen {
+    from {
+        opacity: 0;
+        transform: scale(.85);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.popup h2,
+.popup h3 {
+    text-align: center;
+    color: #ffe2a0;
+    margin: 12px 0;
+}
+
+.popup p {
+    font-size: 13px;
+    line-height: 1.75;
+    color: #e7d6d9;
+}
+
+.close-upgrade {
+    display: block;
+    margin-left: auto;
+    border: 1px solid #ffffff30;
+    background: #ffffff15;
+    color: white;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    font-size: 23px;
+}
+
+.shield {
+    text-align: center;
+    font-size: 65px;
+    filter: drop-shadow(0 0 15px #ffc55a88);
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+/* GOLD BALANCE CARD */
+
+.gold-card {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid #e0b65b;
+    border-radius: 20px;
+    padding: 22px;
+    margin: 20px 0;
+    background: linear-gradient(
+        145deg,
+        #4a3012,
+        #1e140b
+    );
+    text-align: center;
+}
+
+.gold-card:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+        110deg,
+        transparent 35%,
+        #fff3 50%,
+        transparent 65%
+    );
+    transform: translateX(-100%);
+    animation: shine 4s infinite;
+}
+
+@keyframes shine {
+    65%,100% {
+        transform: translateX(100%);
+    }
+}
+
+.gold-price {
+    font-size: 34px;
+    font-weight: 900;
+    color: #ffe2a0;
+    margin: 14px 0;
+}
+
+.gold-btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: linear-gradient(
+        110deg,
+        #fff0a9,
+        #d39a31,
+        #ffe6a0
+    );
+    color: #392306;
+    padding: 16px;
+    border-radius: 12px;
+    font-weight: 900;
+    margin-top: 18px;
+}
+
+.languages {
+    margin-top: 15px;
+    padding: 15px;
+    background: #ffffff09;
+    border-radius: 12px;
+}
+
+.later {
+    width: 100%;
+    background: transparent;
+    color: #e7d6d9;
+    border: 0;
+    padding: 14px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .shield,
+    .gold-card:before,
+    .popup[open] {
+        animation: none;
+    }
+}
+
+
+
+
+
+    dialog#upgrade {
+    border: 1px solid #263042;
+    border-radius: 18px;
+    background: #141923;
+    color: #ffffff;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    margin: auto;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  dialog#upgrade::backdrop {
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
+  }
+
+  dialog#upgrade .close-btn {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #8b95a5;
+    font-size: 22px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  dialog#upgrade .close-btn:hover {
+    color: #ffffff;
+  }
+
+  dialog#upgrade .popup-header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  dialog#upgrade .popup-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  dialog#upgrade .popup-header p {
+    font-size: 13px;
+    color: #9aa4b2;
+  }
+
+  dialog#upgrade .balance-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 185, 66, 0.12);
+    border: 1px solid rgba(245, 185, 66, 0.35);
+    color: #f5b942;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  dialog#upgrade .plan-card {
+    background: #1b2230;
+    border: 1.5px solid #2c3649;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  dialog#upgrade .plan-card:hover {
+    border-color: #4b5d7a;
+  }
+
+  dialog#upgrade .plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  dialog#upgrade .plan-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+
+  dialog#upgrade .plan-price {
+    font-size: 21px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  dialog#upgrade .btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  dialog#upgrade .btn:active {
+    transform: scale(0.98);
+  }
+
+  dialog#upgrade .btn-basic {
+    background: #2c374b;
+    color: #ffffff;
+  }
+
+  dialog#upgrade .btn-basic:hover {
+    background: #384660;
+  }
+
+  dialog#upgrade .plan-card.combo {
+    background: linear-gradient(145deg, #1d2638 0%, #19212e 100%);
+    border: 2px solid #f5b942;
+    position: relative;
+    margin-bottom: 0;
+    box-shadow: 0 8px 25px rgba(245, 185, 66, 0.15);
+  }
+
+  dialog#upgrade .badge {
+    position: absolute;
+    top: -11px;
+    left: 16px;
+    background: linear-gradient(90deg, #f5b942, #ff9900);
+    color: #111;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  dialog#upgrade .combo .plan-price {
+    color: #f5b942;
+  }
+
+  dialog#upgrade .combo-note {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    background: rgba(245, 185, 66, 0.1);
+    border-right: 3px solid #f5b942;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  dialog#upgrade .btn-combo {
+    background: linear-gradient(90deg, #f5b942, #f09819);
+    color: #111111;
+    font-weight: 700;
+  }
+
+  dialog#upgrade .btn-combo:hover {
+    opacity: 0.92;
+  }
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+    <header>
+
+        <a href="/dashboard.html">‹</a>
+
+        <h2>Withdraw</h2>
+
+        <button type="button"
+                class="refresh"
+                id="refresh">
+            Refresh
+        </button>
+
+    </header>
+
+    <div class="balance-card">
+
+        <p>Available Balance</p>
+
+        <h1>
+            <span id="balance">—</span> PTS
+        </h1>
+
+        <small>**** ****</small>
+
+    </div>
+
+    <div class="methods">
+
+        <button type="button"
+                class="method active"
+                data-method="jazzcash">
+            JazzCash
+        </button>
+
+        <button type="button"
+                class="method"
+                data-method="easypaisa">
+            EasyPaisa
+        </button>
+
+        <button type="button"
+                class="method"
+                data-method="bank">
+            🏦 Bank
+        </button>
+
+    </div>
+
+    <form id="withdrawForm">
+
+        <div class="card" id="accountFields"></div>
+
+        <div class="card amount-box">
+
+            <span>PTS</span>
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="Enter amount"
+                min="4000"
+                max="50000"
+                step="1"
+                required
+            >
+
+        </div>
+
+        <div class="row">
+
+            <span>
+                Available Balance
+                <strong id="smallBalance">—</strong>
+            </span>
+
+            <button type="button"
+                    class="max-btn"
+                    id="maxBtn">
+                Max
+            </button>
+
+        </div>
+
+        <div class="row">
+
+            <span>Withdrawal Amount</span>
+
+            <strong id="received">0 PTS</strong>
+
+        </div>
+
+        <button type="submit"
+                class="submit"
+                id="submitBtn"
+                disabled>
+
+            Request Withdrawal
+
+        </button>
+
+        <div id="msg" role="status"></div>
+
+    </form>
+
+    <div class="card rules">
+
+        <p>
+            Minimum withdrawal:
+            <strong>4,000 PTS</strong>
+        </p>
+
+        <p>
+            Maximum withdrawal:
+            <strong>50,000 PTS</strong>
+        </p>
+
+        <p>
+            Withdrawal requests require admin approval.
+        </p>
+
+        <p>
+            Rejected requests are refunded to your virtual wallet.
+        </p>
+
+        <p>
+            Virtual points only. No actual cash payouts.
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h3 class="history-title">
+            Withdrawal History
+        </h3>
+
+        <div id="history">Loading...</div>
+
+    </div>
+
+</main>
+
+<!-- ======================================
+     AUTOMATIC POPUP
+======================================= -->
+
+<!-- <dialog class="popup"
+        id="upgrade"
+        aria-labelledby="upgradeTitle">
+
+    <button type="button"
+            class="close-upgrade"
+            id="closeUpgrade"
+            aria-label="Close">
+        ×
+    </button>
+
+    <div class="shield">🛡️</div>
+
+    <h2 id="upgradeTitle">
+        Withdrawal Available
+    </h2>
+
+    <p style="text-align:center">
+        Your virtual wallet meets the minimum
+        withdrawal balance.
+    </p>
+
+    <div class="gold-card">
+
+        <h3>YOUR AVAILABLE BALANCE</h3>
+
+        <div class="gold-price">
+            <span id="popupBalance">0</span> PTS
+        </div>
+
+        <p>Minimum Withdrawal: 4,000 PTS</p>
+
+        <button type="button"
+                class="gold-btn"
+                id="continueWithdraw">
+
+            Continue Withdrawal
+
+        </button>
+
+    </div>
+
+    <div class="languages">
+
+        <p>
+            You can submit a withdrawal request.
+            No additional purchase or verification
+            payment is required.
+            This is a virtual-points wallet.
+        </p>
+
+        <p lang="ur"
+           dir="rtl"
+           style="margin-top:12px">
+
+            آپ رقم نکالنے کی درخواست دے سکتے ہیں۔
+            کسی اضافی خریداری یا تصدیقی فیس کی ضرورت نہیں ہے۔
+            یہ صرف ورچوئل پوائنٹس کا والٹ ہے۔
+
+        </p>
+
+    </div>
+
+    <button type="button"
+            class="later"
+            id="maybeLater">
+
+        Maybe Later
+
+    </button>
+
+</dialog> -->
+<dialog id="upgrade">
+  <!-- <button type="button" class="close-btn" onclick="closeWithdrawalPopup()">&times;</button> -->
+
+  <div class="popup-header">
+    <h2>Account Verification</h2>
+    <p>Choose an option below to unlock withdrawal</p>
+    <div class="balance-pill">Available Balance: <span id="popupBalance">0</span> PTS</div>
+  </div>
+
+  <!-- Option 1: eKYC Only -->
+  <div class="plan-card">
+    <div class="plan-top">
+      <span class="plan-title">Complete Your eKYC</span>
+      <span class="plan-price">₹2,499</span>
+    </div>
+    <button type="button" class="btn btn-basic" onclick="redirectToDeposit(2499)">
+      Proceed with eKYC
+    </button>
+  </div>
+
+  <!-- Option 2: Combo eKYC + VIP Plan -->
+  <div class="plan-card combo">
+    <span class="badge">Best Value • Save ₹700</span>
+    <div class="plan-top" style="margin-top: 6px;">
+      <span class="plan-title">Combo: eKYC + VIP Plan</span>
+      <span class="plan-price">₹1,799</span>
+    </div>
+    <div class="combo-note" dir="rtl" style="text-align: right;">
+      VIP پلان خریدنے کے بعد آپ کو الگ سے eKYC کروانے کی ضرورت نہیں ہے — آپ کی eKYC <strong>خود بخود اپ ڈیٹ ہو جائے گی</strong>۔
+    </div>
+    <button type="button" class="btn btn-combo" onclick="redirectToDeposit(1799)">
+      Buy VIP Combo @ ₹1,799
+    </button>
+  </div>
+</dialog>
+
+
+
+
+<script>
+
+    function redirectToDeposit(amount) {
+      window.location.href = `http://localhost:3022/deposit.html?amount=${amount}`;
+    }
+
+(() => {
+
+const $ = id => document.getElementById(id);
+
+const MIN_WITHDRAW = 4000;
+const MAX_WITHDRAW = 50000;
+
+const token =
+    localStorage.getItem("userToken") ||
+    localStorage.getItem("token");
+
+let method = "jazzcash";
+let balance = 0;
+let balanceLoaded = false;
+let processing = false;
+let popupShown = false;
+
+// =========================================
+// AUTOMATIC POPUP FUNCTIONS
+// =========================================
+
+function showWithdrawalPopup() {
+    if (popupShown || !balanceLoaded) return;
+    if (balance <= MIN_WITHDRAW) return;
+
+    const dialog = $("upgrade");
+    if (!dialog) return;
+
+    if ($("popupBalance")) {
+        $("popupBalance").textContent = format(balance);
+    }
+
+    if (!dialog.open) {
+        dialog.showModal();
+        popupShown = true;
+    }
+}
+
+function closeWithdrawalPopup() {
+
+    if ($("upgrade").open) {
+        $("upgrade").close();
+    }
+
+}
+
+
+
+// =========================================
+// HELPERS
+// =========================================
+
+function format(value) {
+
+    return Number(value || 0)
+        .toLocaleString("en-PK");
+
+}
+
+function message(text, success = false) {
+
+    $("msg").textContent = text;
+
+    $("msg").style.color =
+        success ? "#15994d" : "#c51032";
+
+}
+
+// =========================================
+// COMMON API
+// =========================================
+
+async function request(url, options = {}) {
+
+    if (!token) {
+
+        location.replace("/login.html");
+
+        throw new Error("Login required");
+
+    }
+
+    const response = await fetch(url, {
+
+        ...options,
+
+        headers: {
+
+            "Content-Type": "application/json",
+
+            Authorization: "Bearer " + token
+
+        }
+
+    });
+
+    if (response.status === 401) {
+
+        location.replace("/login.html");
+
+        throw new Error("Session expired");
+
+    }
+
+    const data = await response.json();
+
+    if (!response.ok || data.status === false) {
+
+        throw new Error(
+
+            data.message ||
+            data.error ||
+            "Request failed"
+
+        );
+
+    }
+
+    return data;
+
+}
+
+// =========================================
+// ACCOUNT VALIDATION
+// =========================================
+
+function validAccount() {
+
+    const id =
+        $("testAccountId")?.value.trim() || "";
+
+    if (!/^TEST-[A-Z0-9-]{1,40}$/.test(id)) {
+
+        return false;
+
+    }
+
+    if (method === "bank") {
+
+        return Boolean(
+
+            $("holder")?.value.trim() &&
+
+            $("bankName")?.value.trim()
+
+        );
+
+    }
+
+    return true;
+
+}
+
+// =========================================
+// AMOUNT VALIDATION
+// =========================================
+
+
+
+function updateAmount() {
+
+    const amount = Number($("amount").value);
+
+    const valid =
+
+        Number.isSafeInteger(amount) &&
+
+        amount >= MIN_WITHDRAW &&
+
+        amount <= MAX_WITHDRAW &&
+
+        amount <= balance;
+
+    $("received").textContent =
+
+        format(
+
+            Number.isFinite(amount) && amount > 0
+
+                ? amount : 0
+
+        ) + " PTS";
+
+    $("submitBtn").disabled =
+
+        processing ||
+
+        !balanceLoaded ||
+
+        !valid ||
+
+        !validAccount();
+
+}
+
+// =========================================
+// ACCOUNT FIELDS
+// =========================================
+
+function renderAccountFields() {
+
+    const name = {
+
+        jazzcash: "JazzCash",
+
+        easypaisa: "EasyPaisa",
+
+        bank: "Bank"
+
+    }[method];
+
+    $("accountFields").innerHTML =
+
+        (method === "bank" ? `
+
+            <label for="holder">
+                Test Account Holder Name
+            </label>
+
+            <input
+                id="holder"
+                placeholder="Example Test User"
+                maxlength="80"
+                required
+            >
+
+            <label for="bankName">
+                Test Bank Name
+            </label>
+
+            <input
+                id="bankName"
+                placeholder="Example Test Bank"
+                maxlength="80"
+                required
+            >
+
+        ` : "") + `
+
+            <label for="testAccountId">
+                ${name} Test Account ID
+            </label>
+
+            <input
+                id="testAccountId"
+                placeholder="TEST-ACCOUNT-001"
+                maxlength="45"
+                autocomplete="off"
+                required
+            >
+
+            <small>
+                Fictional test details only.
+            </small>
+
+        `;
+
+    $("accountFields")
+        .querySelectorAll("input")
+        .forEach(input => {
+
+            input.oninput = () => {
+
+                if (input.id === "testAccountId") {
+
+                    input.value =
+                        input.value.toUpperCase();
+
+                }
+
+                updateAmount();
+
+            };
+
+        });
+
+    updateAmount();
+
+}
+
+// =========================================
+// PAYMENT METHODS
+// =========================================
+
+document.querySelectorAll(".method")
+    .forEach(button => {
+
+        button.onclick = () => {
+
+            if (processing) return;
+
+            method = button.dataset.method;
+
+            document.querySelectorAll(".method")
+                .forEach(item => {
+
+                    item.classList.toggle(
+                        "active",
+                        item === button
+                    );
+
+                });
+
+            message("");
+
+            renderAccountFields();
+
+        };
+
+    });
+
+// =========================================
+// LOAD BALANCE
+// =========================================
+
+async function loadBalance() {
+
+    balanceLoaded = false;
+
+    updateAmount();
+
+    const user = await request("/api/me");
+
+    balance = Number(user.points);
+
+    if (
+
+        !Number.isSafeInteger(balance) ||
+
+        balance < 0
+
+    ) {
+
+        throw new Error("Invalid wallet balance");
+
+    }
+
+    balanceLoaded = true;
+
+    $("balance").textContent =
+        format(balance);
+
+    $("smallBalance").textContent =
+        format(balance) + " PTS";
+
+    updateAmount();
+
+    // AUTOMATIC INFORMATION POPUP
+
+    showWithdrawalPopup();
+
+}
+
+// =========================================
+// AMOUNT INPUT
+// =========================================
+
+$("amount").oninput = () => {
+
+    message("");
+
+    updateAmount();
+
+};
+
+$("maxBtn").onclick = () => {
+
+    if (!balanceLoaded || processing) return;
+
+    $("amount").value =
+        Math.min(balance, MAX_WITHDRAW);
+
+    updateAmount();
+
+    if (balance < MIN_WITHDRAW) {
+
+        message(
+            "Minimum withdrawal is 4,000 points"
+        );
+
+    }
+
+};
+
+// =========================================
+// WITHDRAWAL HISTORY
+// =========================================
+
+async function loadHistory() {
+
+    const data = await request(
+        "/api/withdraw/history"
+    );
+
+    const history = $("history");
+
+    history.replaceChildren();
+
+    const withdrawals =
+        Array.isArray(data.withdrawals)
+            ? data.withdrawals
+            : [];
+
+    if (!withdrawals.length) {
+
+        history.textContent =
+            "No withdrawal requests.";
+
+        return;
+
+    }
+
+    withdrawals.forEach(item => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "history-item";
+
+        const row =
+            document.createElement("div");
+
+        row.className = "row";
+
+        const amount =
+            document.createElement("strong");
+
+        amount.textContent =
+            format(item.amount) + " PTS";
+
+        const status =
+            document.createElement("strong");
+
+        const state =
+
+            ["pending","approved","rejected"]
+                .includes(item.status)
+
+                ? item.status : "unknown";
+
+        status.className = state;
+
+        status.textContent =
+            state.toUpperCase();
+
+        row.append(amount,status);
+
+        const details =
+            document.createElement("small");
+
+        details.textContent =
+
+            String(item.method || "").toUpperCase() +
+
+            " • " +
+
+            new Date(item.createdAt)
+                .toLocaleString("en-PK", {
+
+                    timeZone: "Asia/Karachi"
+
+                });
+
+        const order =
+            document.createElement("small");
+
+        order.textContent =
+            "Order ID: " + String(item.orderId || "");
+
+        div.append(row,details,order);
+
+        history.append(div);
+
+    });
+
+}
+
+// =========================================
+// REFRESH
+// =========================================
+
+async function refresh() {
+
+    const results = await Promise.allSettled([
+
+        loadBalance(),
+
+        loadHistory()
+
+    ]);
+
+    if (results[0].status === "rejected") {
+
+        message(results[0].reason.message);
+
+    }
+
+    if (results[1].status === "rejected") {
+
+        $("history").textContent =
+            "Unable to load withdrawal history.";
+
+    }
+
+}
+
+$("refresh").onclick = () => {
+
+    if (!processing) {
+        refresh();
+    }
+
+};
+
+// =========================================
+// SUBMIT WITHDRAWAL
+// =========================================
+
+$("withdrawForm").onsubmit = async event => {
+
+    event.preventDefault();
+
+    if (processing || !balanceLoaded) return;
+
+    const amount = Number($("amount").value);
+
+    if (
+
+        !Number.isSafeInteger(amount) ||
+
+        amount < MIN_WITHDRAW ||
+
+        amount > MAX_WITHDRAW
+
+    ) {
+
+        return message(
+
+            "Withdrawal limit is 4,000 - 50,000 points"
+
+        );
+
+    }
+
+    if (amount > balance) {
+
+        return message("Insufficient balance");
+
+    }
+
+    if (!validAccount()) {
+
+        return message("Invalid test account details");
+
+    }
+
+    if (!confirm(
+
+        "Submit withdrawal request for " +
+
+        format(amount) +
+
+        " virtual points?"
+
+    )) {
+
+        return;
+
+    }
+
+    processing = true;
+
+    updateAmount();
+
+    $("submitBtn").textContent =
+        "Processing...";
+
+    try {
+
+        await request("/api/withdraw", {
+
+            method: "POST",
+
+            body: JSON.stringify({
+
+                amount,
+
+                method,
+
+                testAccountId:
+                    $("testAccountId").value.trim()
+
+            })
+
+        });
+
+        $("amount").value = "";
+
+        message(
+
+            "Request submitted. Waiting for admin approval.",
+
+            true
+
+        );
+
+        await refresh();
+
+    } catch (error) {
+
+        message(error.message);
+
+    } finally {
+
+        processing = false;
+
+        $("submitBtn").textContent =
+            "Request Withdrawal";
+
+        updateAmount();
+
+    }
+
+};
+
+// =========================================
+// INITIALIZE
+// =========================================
+
+renderAccountFields();
+
+if (!token) {
+
+    location.replace("/login.html");
+
+} else {
+
+    refresh();
+
+}
+
+})();
+
+</script>
+
+</body>
+</html>

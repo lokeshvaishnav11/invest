@@ -1,0 +1,1104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lucky Draw | Olpers Demo</title>
+
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #b80935;
+    --dark: #172033;
+    --muted: #929ba9;
+    --gradient: linear-gradient(135deg, #f34557, #ac082e);
+}
+
+body[data-page="spin"] {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f5f9;
+    color: var(--dark);
+    padding: 0;
+}
+
+.spin-page {
+    max-width: 600px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 0 0 110px;
+    background: #f3f5f9;
+    box-shadow: none;
+}
+
+/* HEADER */
+
+.lucky-header {
+    position: relative;
+    background: var(--gradient);
+    border-radius: 0 0 35px 35px;
+    padding: 20px 18px 30px;
+    color: white;
+    text-align: center;
+    box-shadow: 0 12px 30px #b8093520;
+}
+
+.top-title {
+    position: relative;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 30px;
+}
+
+.back {
+    position: absolute;
+    left: 0;
+    color: white;
+    text-decoration: none;
+    font-size: 23px;
+}
+
+.lucky-header h1 {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 15px;
+    letter-spacing: -.8px;
+}
+
+.subtitle {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 40px;
+    background: #ffffff25;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.notice {
+    background: #ffffff20;
+    border-radius: 13px;
+    padding: 13px;
+    margin-top: 22px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.content {
+    padding: 12px;
+}
+
+/* SPIN GAME */
+
+.game-card {
+    background: white;
+    padding: 15px;
+    border: 1px solid #e0e4ec;
+    border-radius: 25px;
+    box-shadow: 0 10px 25px #1720330c;
+}
+
+#wheel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    width: 100%;
+    height: auto;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    transform: none;
+}
+
+.reward-cell {
+    min-height: 100px;
+    background: linear-gradient(145deg, #ffffff, #e9edf5);
+    border: 2px solid white;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 5px 12px #1720330b;
+    transition: background .15s, transform .15s;
+}
+
+.reward-cell i {
+    font-size: 29px;
+}
+
+.reward-cell strong {
+    color: #ad1238;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.blue { color: #3098d0; }
+.green { color: #2cc879; }
+.gold { color: #e8a11a; }
+.purple { color: #a65bc6; }
+.orange { color: #f28b25; }
+.teal { color: #16b9a6; }
+
+.reward-cell.highlight {
+    background: linear-gradient(145deg, #fff6c9, #ffd55c);
+    border-color: #efb52e;
+    transform: scale(1.04);
+    box-shadow: 0 0 18px #ffc52f80;
+}
+
+.reward-cell.winner {
+    background: linear-gradient(145deg, #fff0a8, #ffc82e);
+    border-color: #f3b521;
+    animation: winnerPulse .65s infinite alternate;
+}
+
+@keyframes winnerPulse {
+    to {
+        box-shadow: 0 0 22px #ffb90090;
+        transform: scale(1.04);
+    }
+}
+
+.spin-center {
+    border: 2px solid #ff9ba9;
+    border-radius: 18px;
+    background: var(--gradient);
+    color: white;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    box-shadow: 0 5px 15px #b8093530;
+    cursor: pointer;
+    margin: 0;
+    padding: 8px;
+}
+
+.spin-center i {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.spin-center strong {
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.spin-center small {
+    font-size: 10px;
+    color: #ffffffdd;
+    margin-top: 5px;
+}
+
+.start-button {
+    width: 100%;
+    border: none;
+    border-radius: 17px;
+    padding: 18px 10px;
+    background: linear-gradient(180deg, #f34a60, #b80732);
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+    cursor: pointer;
+    margin: 15px 0 0;
+    box-shadow: 0 8px 18px #b8093530;
+}
+
+.start-button:active {
+    transform: scale(.98);
+}
+
+button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+#spinresult {
+    color: #b80935;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: center;
+    margin-top: 12px;
+}
+
+#msg {
+    font-size: 13px;
+    text-align: center;
+    color: #b80935;
+    padding: 8px;
+}
+
+#msg:empty,
+#spinresult:empty {
+    display: none;
+}
+
+/* TREASURE BOX */
+
+.treasure {
+    text-align: center;
+    margin: 25px 0;
+    padding: 22px 0;
+    border-top: 1px solid #e0e5ed;
+}
+
+.treasure h2 {
+    font-size: 25px;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.treasure p {
+    font-size: 14px;
+    color: #8993a3;
+    line-height: 1.6;
+}
+
+.gift-box {
+    font-size: 70px;
+    margin: 25px 0;
+    filter: drop-shadow(0 10px 8px #00000020);
+    animation: floating 2.5s ease-in-out infinite;
+}
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.gift-input {
+    display: flex;
+    align-items: center;
+    background: white;
+    border: 1px solid #d9dee6;
+    border-radius: 17px;
+    padding: 7px 9px 7px 15px;
+    gap: 10px;
+}
+
+.gift-input i {
+    color: var(--red);
+}
+
+.gift-input input {
+    border: none;
+    background: transparent;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+    padding: 12px 0;
+    margin: 0;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.paste-button {
+    background: #edf0f6;
+    color: var(--dark);
+    border: none;
+    border-radius: 12px;
+    padding: 12px 15px;
+    width: auto;
+    margin: 0;
+    font-weight: 800;
+}
+
+.claim-button {
+    width: 100%;
+    border: none;
+    border-radius: 17px;
+    background: linear-gradient(180deg, #f7c34a, #d58c0b);
+    color: white;
+    font-size: 19px;
+    font-weight: 900;
+    padding: 17px;
+    margin: 13px 0;
+}
+
+.treasure-status {
+    font-size: 12px;
+    color: #929ba9;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #dfe3eb;
+    border-radius: 18px;
+    text-align: center;
+    padding: 20px 5px;
+    box-shadow: 0 5px 12px #17203308;
+}
+
+.stat-card strong {
+    display: block;
+    color: #b80935;
+    font-size: 23px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.stat-card span {
+    color: #929ba9;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    background: white;
+    border-top: 1px solid #e4e7ee;
+    padding: 14px 5px calc(14px + env(safe-area-inset-bottom));
+    z-index: 100;
+    box-shadow: 0 -5px 20px #1720330a;
+    margin: 0;
+}
+
+.nav-item {
+    color: #98a1af;
+    text-decoration: none;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 0;
+    background: transparent;
+}
+
+.nav-item i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 7px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-nav {
+    position: relative;
+    height: 48px;
+}
+
+.center-button {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    transform: translateX(-50%);
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: var(--gradient);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    text-decoration: none;
+    box-shadow: 0 7px 20px #b8093535;
+}
+
+.center-label {
+    display: block;
+    margin-top: 38px;
+    font-size: 10px;
+    color: #929ba9;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* REWARD POPUP */
+
+.reward-popup {
+    position: fixed;
+    inset: 0;
+    background: #11182799;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+}
+
+.reward-popup.show {
+    display: flex;
+}
+
+.popup-card {
+    background: white;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 28px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 20px 60px #00000030;
+    animation: popupIn .3s ease-out;
+}
+
+@keyframes popupIn {
+    from {
+        transform: scale(.75);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.popup-icon {
+    font-size: 70px;
+    margin-bottom: 15px;
+}
+
+.popup-card h2 {
+    font-size: 27px;
+    color: var(--dark);
+}
+
+.popup-amount {
+    font-size: 45px;
+    font-weight: 900;
+    color: var(--red);
+    margin: 18px 0;
+}
+
+.popup-card p {
+    color: #8993a3;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.close-popup {
+    background: var(--gradient);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 22px;
+}
+
+@media (max-width: 360px) {
+
+    .reward-cell,
+    .spin-center {
+        min-height: 85px;
+    }
+
+    .reward-cell strong {
+        font-size: 16px;
+    }
+
+    .lucky-header h1 {
+        font-size: 27px;
+    }
+
+    .stat-card strong {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gift-box,
+    .reward-cell.winner,
+    .popup-card {
+        animation: none;
+    }
+}
+
+</style>
+</head>
+
+<body data-page="spin" data-mode="user">
+
+<main class="spin-page">
+
+    <!-- HEADER -->
+
+    <div class="lucky-header">
+
+        <div class="top-title">
+
+            <a href="/dashboard.html" class="back">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            Lucky Draw
+
+        </div>
+
+        <h1>Happy Lucky Draw</h1>
+
+        <div class="subtitle">
+            <i class="fa-solid fa-gift"></i>
+            Daily Free Spin
+        </div>
+
+        <div class="notice">
+            <i class="fa-solid fa-bullhorn"></i>
+            Enjoy one daily spin and collect real points.
+            <!-- No cash value or real-money prizes. -->
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <!-- SPIN GAME -->
+
+        <div class="game-card">
+
+            <div id="wheel">
+
+                <div class="reward-cell" data-prize="5">
+                    <i class="fa-solid fa-coins blue"></i>
+                    <strong>5 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="10">
+                    <i class="fa-solid fa-coins green"></i>
+                    <strong>10 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="20">
+                    <i class="fa-solid fa-coins gold"></i>
+                    <strong>20 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="50">
+                    <i class="fa-solid fa-coins purple"></i>
+                    <strong>50 pkr</strong>
+                </div>
+
+                <button class="spin-center" id="centerSpin">
+
+                    <i class="fa-solid fa-arrows-rotate"></i>
+
+                    <strong>SPIN</strong>
+
+                    <small id="spinLeft">DAILY SPIN</small>
+
+                </button>
+
+                <div class="reward-cell" data-prize="5">
+                    <i class="fa-solid fa-coins orange"></i>
+                    <strong>5 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="10">
+                    <i class="fa-solid fa-coins teal"></i>
+                    <strong>10 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="20">
+                    <i class="fa-solid fa-coins blue"></i>
+                    <strong>20 pkr</strong>
+                </div>
+
+                <div class="reward-cell" data-prize="50">
+                    <i class="fa-solid fa-coins green"></i>
+                    <strong>50 pkr</strong>
+                </div>
+
+            </div>
+
+            <button id="spin" class="start-button">
+
+                <i class="fa-solid fa-play"></i>
+                Start Game
+
+            </button>
+
+            <p id="spinresult" role="status"></p>
+
+            <div id="msg" role="status"></div>
+
+        </div>
+
+        <!-- TREASURE BOX -->
+
+        <div class="treasure" id="treasure">
+
+            <h2>🎁 Treasure Box</h2>
+
+            <p>Enter your real reward gift code</p>
+
+            <div class="gift-box">🎁</div>
+
+            <div class="gift-input">
+
+                <i class="fa-solid fa-key"></i>
+
+                <input
+                    id="giftCode"
+                    placeholder="Enter your gift code"
+                    autocomplete="off"
+                    disabled
+                >
+
+                <button
+                    class="paste-button"
+                    id="pasteCode"
+                    disabled
+                >
+                    Paste
+                </button>
+
+            </div>
+
+            <button
+                class="claim-button"
+                id="claimCode"
+                disabled
+            >
+
+                <i class="fa-solid fa-lock"></i>
+                Claim Now
+
+            </button>
+
+            <div class="treasure-status">
+                Gift code service coming soon.
+            </div>
+
+        </div>
+
+        <!-- STATISTICS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <strong id="totalWon">—</strong>
+
+                <span>TOTAL WON</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <strong id="balance">—</strong>
+
+                <span>POINTS BALANCE</span>
+
+            </div>
+
+            <div class="stat-card">
+
+                <strong>—</strong>
+
+                <span>CODES USED</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item">
+
+            <i class="fa-solid fa-house"></i>
+            Home
+
+        </a>
+
+        <a href="/spin.html" class="nav-item active">
+
+            <i class="fa-solid fa-gift"></i>
+            Spin
+
+        </a>
+
+        <div class="center-nav">
+
+            <a href="#treasure" class="center-button">
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </a>
+
+            <span class="center-label">Treasure</span>
+
+        </div>
+
+        <a href="/team.html" class="nav-item">
+
+            <i class="fa-solid fa-user-group"></i>
+            Team
+
+        </a>
+
+        <a href="/profile.html" class="nav-item">
+
+            <i class="fa-solid fa-circle-user"></i>
+            Profile
+
+        </a>
+
+    </nav>
+
+</main>
+
+<!-- REWARD POPUP -->
+
+<div class="reward-popup" id="rewardPopup">
+
+    <div class="popup-card">
+
+        <div class="popup-icon">🏆</div>
+
+        <h2>Congratulations!</h2>
+
+        <div class="popup-amount" id="popupAmount">
+            0 pkr
+        </div>
+
+        <p>
+            Your real reward has been added
+            to your points balance.
+        </p>
+
+        <button class="close-popup" id="closePopup">
+            Awesome!
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+(() => {
+
+    const spinButton = document.getElementById("spin");
+    const centerSpin = document.getElementById("centerSpin");
+    const spinLeft = document.getElementById("spinLeft");
+    const msg = document.getElementById("msg");
+    const result = document.getElementById("spinresult");
+
+    const popup = document.getElementById("rewardPopup");
+
+    const cells = Array.from(
+        document.querySelectorAll(".reward-cell")
+    );
+
+    // Clockwise animation order
+    const order = [0, 1, 2, 4, 7, 6, 5, 3];
+
+    let spinning = false;
+    let completed = false;
+
+    const getToken = () =>
+        localStorage.getItem("userToken") ||
+        localStorage.getItem("token");
+
+    // API helper
+    async function request(url, options = {}) {
+
+        const token = getToken();
+
+        if (!token) {
+            window.location.replace("/login.html");
+            throw new Error("Login required");
+        }
+
+        const response = await fetch(url, {
+
+            ...options,
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
+                ...options.headers
+            }
+
+        });
+
+        if (response.status === 401) {
+            window.location.replace("/login.html");
+            throw new Error("Session expired");
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            const error = new Error(
+                data.error || "Request failed"
+            );
+
+            error.status = response.status;
+
+            throw error;
+        }
+
+        return data;
+    }
+
+    const format = value =>
+        Number(value || 0).toLocaleString("en-PK");
+
+    const sleep = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
+
+    // Get current Pakistan date
+    function pakistanDay() {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Asia/Karachi",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).formatToParts(new Date());
+
+        const date = Object.fromEntries(
+            parts.map(part => [part.type, part.value])
+        );
+
+        return `${date.year}-${date.month}-${date.day}`;
+    }
+
+    // Disable spin after successful reward
+    function markCompleted() {
+
+        completed = true;
+
+        spinButton.disabled = true;
+        centerSpin.disabled = true;
+
+        spinLeft.textContent = "COMPLETED";
+
+        spinButton.innerHTML = `
+            <i class="fa-solid fa-check-circle"></i>
+            Come Back Tomorrow
+        `;
+    }
+
+    // Load current balance
+    async function loadBalance() {
+
+        const user = await request("/api/me");
+
+        document.getElementById("balance").textContent =
+            format(user.points);
+    }
+
+    // Check today's spin using transaction history
+    async function loadHistory() {
+
+        const history = await request("/api/transactions");
+
+        const spins = history.filter(item =>
+            item.kind === "spin"
+        );
+
+        const total = spins.reduce(
+            (sum, item) => sum + Number(item.points || 0),
+            0
+        );
+
+        document.getElementById("totalWon").textContent =
+            format(total);
+
+        if (spins.some(item => item.day === pakistanDay())) {
+            markCompleted();
+        } else if (!completed) {
+            spinLeft.textContent = "1 DAILY SPIN";
+        }
+    }
+
+    // Animate towards actual backend reward
+    async function animateSpin(points) {
+
+        cells.forEach(cell => {
+            cell.classList.remove("highlight", "winner");
+        });
+
+        const target = cells.findIndex(cell =>
+            Number(cell.dataset.prize) === points
+        );
+
+        if (target === -1) {
+            return;
+        }
+
+        const targetPosition = order.indexOf(target);
+
+        const steps = order.length * 3 + targetPosition + 1;
+
+        for (let i = 0; i < steps; i++) {
+
+            cells.forEach(cell =>
+                cell.classList.remove("highlight")
+            );
+
+            const current = order[i % order.length];
+
+            cells[current].classList.add("highlight");
+
+            const remaining = steps - i;
+
+            const delay = remaining < 8
+                ? 80 + (8 - remaining) * 40
+                : 65;
+
+            await sleep(delay);
+        }
+
+        cells.forEach(cell =>
+            cell.classList.remove("highlight")
+        );
+
+        cells[target].classList.add("winner");
+    }
+
+    // Start spin
+    async function startSpin() {
+
+        if (spinning || completed) return;
+
+        spinning = true;
+
+        spinButton.disabled = true;
+        centerSpin.disabled = true;
+
+        msg.textContent = "";
+        result.textContent = "";
+
+        spinLeft.textContent = "SPINNING";
+
+        spinButton.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Spinning...
+        `;
+
+        try {
+
+            // Reward is generated by backend
+            const data = await request("/api/spin", {
+                method: "POST"
+            });
+
+            const points = Number(data.points);
+
+            markCompleted();
+
+            if (!Number.isFinite(points) || points < 0) {
+                throw new Error("Invalid reward response");
+            }
+
+            await animateSpin(points);
+
+            document.getElementById("popupAmount").textContent =
+                format(points) + " pkr";
+
+            result.textContent =
+                `You collected ${format(points)} real points!`;
+
+            popup.classList.add("show");
+
+            await Promise.allSettled([
+                loadBalance(),
+                loadHistory()
+            ]);
+
+        } catch (error) {
+
+            if (error.status === 409) {
+
+                markCompleted();
+
+                msg.textContent =
+                    "You have already used today's spin.";
+
+            } else {
+
+                msg.textContent = error.message;
+            }
+
+        } finally {
+
+            spinning = false;
+
+            if (!completed) {
+
+                spinButton.disabled = false;
+                centerSpin.disabled = false;
+
+                spinLeft.textContent = "DAILY SPIN";
+
+                spinButton.innerHTML = `
+                    <i class="fa-solid fa-play"></i>
+                    Start Game
+                `;
+            }
+        }
+    }
+
+    spinButton.addEventListener("click", startSpin);
+
+    centerSpin.addEventListener("click", startSpin);
+
+    document.getElementById("closePopup")
+        .addEventListener("click", () => {
+
+            popup.classList.remove("show");
+        });
+
+    // Initial data loading
+    Promise.all([
+        loadBalance(),
+        loadHistory()
+    ]).catch(error => {
+
+        msg.textContent = error.message;
+    });
+
+})();
+
+</script>
+
+</body>
+</html>

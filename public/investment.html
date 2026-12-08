@@ -1,0 +1,1179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Plans | Olpers Demo</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f5f9;
+    color: #182132;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 15px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    min-height: 100vh;
+    padding-bottom: 115px;
+}
+
+/* HEADER */
+
+.hero {
+    background: linear-gradient(135deg, #f0445e, #ad0730);
+    color: white;
+    border-radius: 0 0 34px 34px;
+    padding: 24px 20px 65px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: #ffffff0c;
+    right: -70px;
+    top: -100px;
+    pointer-events: none;
+}
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.top h1 {
+    font-size: 23px;
+    margin: 0;
+    font-weight: 900;
+}
+
+.top a {
+    font-size: 21px;
+}
+
+.hero h2 {
+    font-size: 32px;
+    margin: 28px 0 5px;
+}
+
+.hero p {
+    margin: 0;
+    color: #ffe2e9;
+    font-size: 13px;
+}
+
+.content {
+    padding: 0 14px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: -40px;
+    position: relative;
+}
+
+.card,
+.stat {
+    background: #fff;
+    border: 1px solid #e1e5ec;
+    border-radius: 22px;
+    box-shadow: 0 9px 24px #1821320c;
+}
+
+.stat {
+    text-align: center;
+    padding: 17px 5px;
+}
+
+.stat i {
+    color: #bd0936;
+    font-size: 20px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    color: #b60935;
+    margin: 9px 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.stat small {
+    color: #8993a2;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* SECTION HEADING */
+
+.heading {
+    margin: 25px 3px 12px;
+}
+
+.heading h2 {
+    font-size: 22px;
+    margin: 0 0 5px;
+    font-weight: 900;
+}
+
+.heading p {
+    color: #8993a2;
+    margin: 0;
+    font-size: 13px;
+}
+
+/* PLAN TABS */
+
+.tabs {
+    display: flex;
+    background: white;
+    border: 1px solid #e1e5ec;
+    border-radius: 30px;
+    padding: 5px;
+    gap: 4px;
+    margin-bottom: 16px;
+}
+
+.tabs button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: #8993a2;
+    font-weight: 800;
+    border-radius: 25px;
+    padding: 12px 3px;
+    font-size: 13px;
+}
+
+.tabs button.active,
+.primary {
+    background: linear-gradient(135deg, #f0445e, #ad0730);
+    color: white;
+    box-shadow: 0 5px 12px #b6093525;
+}
+
+/* PLAN CARDS */
+
+.card {
+    padding: 17px;
+    margin-bottom: 14px;
+}
+
+.plan-top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.plan-icon {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f0445e, #ad0730);
+    color: white;
+    border-radius: 16px;
+    font-size: 23px;
+}
+
+.plan-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-title h3 {
+    margin: 0 0 5px;
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.muted {
+    color: #8993a2;
+    font-size: 12px;
+}
+
+.status {
+    font-size: 10px;
+    font-weight: 800;
+    background: #fff0f3;
+    color: #b60935;
+    border-radius: 20px;
+    padding: 7px 9px;
+}
+
+.status.done {
+    background: #e9f6ef;
+    color: #238451;
+}
+
+/* PLAN DETAILS */
+
+.metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.metric {
+    background: #f5f6fa;
+    padding: 13px;
+    border-radius: 13px;
+}
+
+.metric strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 19px;
+    color: #b60935;
+}
+
+/* PROGRESS BAR */
+
+.progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+.track {
+    height: 9px;
+    background: #edf0f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ad0730, #f0445e);
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+.dates {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+/* EMPTY STATE */
+
+.empty {
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.empty i {
+    font-size: 40px;
+    color: #c7ced8;
+}
+
+.empty h3 {
+    margin: 14px 0 6px;
+}
+
+.primary {
+    display: inline-block;
+    border: 0;
+    border-radius: 14px;
+    padding: 13px 22px;
+    font-weight: 800;
+    margin-top: 14px;
+}
+
+/* REWARD HISTORY */
+
+.reward {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.reward:last-child {
+    border: 0;
+}
+
+.reward i {
+    color: #b60935;
+}
+
+.reward div {
+    flex: 1;
+}
+
+.reward strong {
+    color: #b60935;
+}
+
+.note {
+    text-align: center;
+    color: #8993a2;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 18px 0;
+}
+
+#msg {
+    color: #b60935;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 14px 4px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 25px #18213212;
+    z-index: 10;
+}
+
+.bottom a {
+    text-align: center;
+    color: #98a1af;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.bottom i {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.bottom .active {
+    color: #b60935;
+}
+
+.center {
+    position: relative;
+    padding-top: 38px;
+}
+
+.center i {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    transform: translateX(-50%);
+    width: 64px;
+    height: 64px;
+    display: grid;
+    place-items: center;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f0445e, #ad0730);
+    color: white;
+    box-shadow: 0 5px 16px #b6093535;
+    font-size: 27px;
+}
+
+@media (max-width: 360px) {
+
+    .content {
+        padding: 0 9px;
+    }
+
+    .stat strong {
+        font-size: 20px;
+    }
+
+    .stat small {
+        font-size: 9px;
+    }
+
+}
+
+</style>
+</head>
+
+<body data-page="investment" data-mode="user">
+
+<main>
+
+    <!-- HEADER -->
+
+    <div class="hero">
+
+        <div class="top">
+
+            <a href="/dashboard.html" aria-label="Back">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+            </a>
+
+            <h1>My Plans</h1>
+
+            <a href="/history.html" aria-label="History">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+
+            </a>
+
+        </div>
+
+        <h2 id="balance">—</h2>
+
+        <p>Available virtual points balance</p>
+
+    </div>
+
+    <div class="content">
+
+        <!-- STATISTICS -->
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <i class="fa-solid fa-layer-group"></i>
+
+                <strong id="total">—</strong>
+
+                <small>TOTAL PLANS</small>
+
+            </div>
+
+            <div class="stat">
+
+                <i class="fa-solid fa-bolt"></i>
+
+                <strong id="active">—</strong>
+
+                <small>ACTIVE PLANS</small>
+
+            </div>
+
+            <div class="stat">
+
+                <i class="fa-solid fa-coins"></i>
+
+                <strong id="earned">—</strong>
+
+                <small>RECENT REWARDS</small>
+
+            </div>
+
+        </div>
+
+        <!-- MY PLANS -->
+
+        <div class="heading">
+
+            <h2>My activated plans</h2>
+
+            <p>Track your virtual rewards and plan progress</p>
+
+        </div>
+
+        <!-- FILTER TABS -->
+
+        <div class="tabs" aria-label="Filter plans">
+
+            <button
+                class="active"
+                data-filter="all"
+                aria-pressed="true">
+
+                All Plans
+
+            </button>
+
+            <button
+                data-filter="active"
+                aria-pressed="false">
+
+                Active
+
+            </button>
+
+            <button
+                data-filter="completed"
+                aria-pressed="false">
+
+                Completed
+
+            </button>
+
+        </div>
+
+        <!-- DYNAMIC PLAN LIST -->
+
+        <div id="history">
+
+            <div class="card empty">
+
+                <i class="fa-solid fa-spinner fa-spin"></i>
+
+                <h3>Loading plans...</h3>
+
+            </div>
+
+        </div>
+
+        <!-- REWARD HISTORY -->
+
+        <div class="heading">
+
+            <h2>Reward history</h2>
+
+            <p>Latest recorded daily virtual rewards</p>
+
+        </div>
+
+        <div class="card" id="rewards">
+
+            Loading rewards...
+
+        </div>
+
+        <p id="msg" role="status"></p>
+
+        <p class="note">
+
+            Independent demo. Not affiliated with SOLARs.
+
+            <br>
+
+            Virtual points only. No cash value,
+            payments or cash withdrawals.
+
+        </p>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom">
+
+        <a href="/dashboard.html">
+
+            <i class="fa-solid fa-house"></i>
+
+            Home
+
+        </a>
+
+        <a href="/spin.html">
+
+            <i class="fa-solid fa-gift"></i>
+
+            Spin
+
+        </a>
+
+        <a href="/investment.html"
+           class="center active"
+           aria-current="page">
+
+            <i class="fa-solid fa-bolt"></i>
+
+            My Plans
+
+        </a>
+
+        <a href="/team.html">
+
+            <i class="fa-solid fa-user-group"></i>
+
+            Team
+
+        </a>
+
+        <a href="/profile.html">
+
+            <i class="fa-solid fa-circle-user"></i>
+
+            Profile
+
+        </a>
+
+    </nav>
+
+</main>
+
+<script>
+
+(() => {
+
+    const $ = id => document.getElementById(id);
+
+    const fmt = n =>
+        Number(n || 0).toLocaleString("en-PK");
+
+    const esc = value => String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    let plans = [];
+    let rewards = [];
+    let filter = "all";
+
+    // API REQUEST
+
+    async function request(url) {
+
+        const token =
+            localStorage.getItem("userToken") ||
+            localStorage.getItem("token");
+
+        if (!token) {
+
+            location.replace("/login.html");
+
+            throw new Error("Login required");
+
+        }
+
+        const response = await fetch(url, {
+
+            headers: {
+                Authorization: "Bearer " + token
+            }
+
+        });
+
+        if (response.status === 401) {
+
+            location.replace("/login.html");
+
+            throw new Error("Session expired");
+
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to load data"
+            );
+
+        }
+
+        return data;
+
+    }
+
+    // PAKISTAN CURRENT DATE
+
+    function today() {
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+
+            timeZone: "Asia/Karachi",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+
+        }).formatToParts(new Date());
+
+        const date = Object.fromEntries(
+
+            parts.map(item => [
+                item.type,
+                item.value
+            ])
+
+        );
+
+        return `${date.year}-${date.month}-${date.day}`;
+
+    }
+
+    // CALCULATE SCHEDULED PLAN PROGRESS
+
+    function progress(plan) {
+
+        const start = Date.parse(
+            plan.firstDay + "T00:00:00Z"
+        );
+
+        const now = Date.parse(
+            today() + "T00:00:00Z"
+        );
+
+        const days = Number(plan.days);
+
+        if (
+            !Number.isFinite(start) ||
+            !Number.isSafeInteger(days) ||
+            days < 1
+        ) {
+
+            return {
+                known: false,
+                elapsed: 0,
+                percent: 0,
+                done: false
+            };
+
+        }
+
+        const elapsed = Math.max(
+
+            0,
+
+            Math.min(
+
+                days,
+
+                Math.floor(
+                    (now - start) / 86400000
+                ) + 1
+
+            )
+
+        );
+
+        return {
+
+            known: true,
+
+            elapsed,
+
+            percent: Math.round(
+                elapsed / days * 100
+            ),
+
+            done: elapsed === days
+
+        };
+
+    }
+
+    // RENDER PLAN CARDS
+
+    function render() {
+
+        const visible = plans.filter(plan => {
+
+            const state = progress(plan);
+
+            if (filter === "all") {
+                return true;
+            }
+
+            if (!state.known) {
+                return false;
+            }
+
+            if (filter === "completed") {
+                return state.done;
+            }
+
+            return !state.done;
+
+        });
+
+        if (!visible.length) {
+
+            $("history").innerHTML = `
+
+                <div class="card empty">
+
+                    <i class="fa-solid fa-box-open"></i>
+
+                    <h3>
+
+                        No ${filter === "all" ? "" : filter + " "}
+                        plans yet
+
+                    </h3>
+
+                    <div class="muted">
+
+                        Explore available virtual plans.
+
+                    </div>
+
+                    <a href="/dashboard.html"
+                       class="primary">
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        Explore Plans
+
+                    </a>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+        $("history").innerHTML = visible.map(plan => {
+
+            const state = progress(plan);
+
+            const totalReward =
+                Number(plan.reward) * Number(plan.days);
+
+            return `
+
+                <article class="card">
+
+                    <div class="plan-top">
+
+                        <div class="plan-icon">
+
+                            <i class="fa-solid fa-box-open"></i>
+
+                        </div>
+
+                        <div class="plan-title">
+
+                            <h3>
+                                ${esc(plan.title || "Demo plan")}
+                            </h3>
+
+                            <span class="muted">
+
+                                ${fmt(plan.days)} day duration
+
+                            </span>
+
+                        </div>
+
+                        <span class="status ${state.done ? "done" : ""}">
+
+                            ${
+                                !state.known
+                                ? "Unknown"
+                                : state.done
+                                ? "Completed"
+                                : "Active"
+                            }
+
+                        </span>
+
+                    </div>
+
+                    <div class="metrics">
+
+                        <div class="metric">
+
+                            <span class="muted">
+
+                                <i class="fa-solid fa-chart-simple"></i>
+
+                                Daily points
+
+                            </span>
+
+                            <strong>
+
+                                ${fmt(plan.reward)} pkr
+
+                            </strong>
+
+                        </div>
+
+                        <div class="metric">
+
+                            <span class="muted">
+
+                                <i class="fa-solid fa-layer-group"></i>
+
+                                Scheduled total
+
+                            </span>
+
+                            <strong>
+
+                                ${fmt(totalReward)} pkr
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="progress-label">
+
+                        <span>Scheduled progress</span>
+
+                        <span>
+
+                            ${
+                                state.known
+                                ? state.percent + "%"
+                                : "—"
+                            }
+
+                        </span>
+
+                    </div>
+
+                    <div class="track">
+
+                        <div class="fill"
+                             style="width:${state.percent}%">
+
+                        </div>
+
+                    </div>
+
+                    <div class="dates muted">
+
+                        <span>
+
+                            Starts: ${esc(plan.firstDay || "—")}
+
+                        </span>
+
+                        <span>
+
+                            ${
+                                state.known
+                                ? state.elapsed + " / " +
+                                  fmt(plan.days) + " days"
+                                : "—"
+                            }
+
+                        </span>
+
+                    </div>
+
+                </article>
+
+            `;
+
+        }).join("");
+
+    }
+
+    // FILTER BUTTONS
+
+    document.querySelectorAll("[data-filter]")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                filter = button.dataset.filter;
+
+                document.querySelectorAll("[data-filter]")
+                    .forEach(item => {
+
+                        item.classList.toggle(
+                            "active",
+                            item === button
+                        );
+
+                        item.setAttribute(
+                            "aria-pressed",
+                            String(item === button)
+                        );
+
+                    });
+
+                render();
+
+            });
+
+        });
+
+    // LOAD USER DATA AND PLANS
+
+    async function load() {
+
+        const results = await Promise.allSettled([
+
+            request("/api/me"),
+
+            request("/api/history")
+
+        ]);
+
+        // USER BALANCE
+
+        if (results[0].status === "fulfilled") {
+
+            const user = results[0].value;
+
+            $("balance").textContent =
+                fmt(user.points) + " pkr";
+
+        }
+
+        // USER PLANS
+
+        if (results[1].status === "fulfilled") {
+
+            const data = results[1].value;
+
+            plans = Array.isArray(data.plans)
+                ? data.plans
+                : [];
+
+            rewards = Array.isArray(data.rewards)
+                ? data.rewards
+                : [];
+
+            // TOTAL PLANS
+
+            $("total").textContent =
+                fmt(plans.length);
+
+            // ACTIVE PLANS
+
+            $("active").textContent = fmt(
+
+                plans.filter(plan => {
+
+                    const state = progress(plan);
+
+                    return state.known && !state.done;
+
+                }).length
+
+            );
+
+            // RECENT REWARDS
+
+            $("earned").textContent = fmt(
+
+                rewards.reduce((sum, reward) => {
+
+                    return sum + Number(
+                        reward.points || 0
+                    );
+
+                }, 0)
+
+            );
+
+            render();
+
+            // REWARD HISTORY
+
+            $("rewards").innerHTML = rewards.length
+
+                ? rewards.map(reward => `
+
+                    <div class="reward">
+
+                        <i class="fa-solid fa-circle-check"></i>
+
+                        <div>
+
+                            Daily reward
+
+                            <br>
+
+                            <span class="muted">
+
+                                ${esc(reward.day || "—")}
+
+                            </span>
+
+                        </div>
+
+                        <strong>
+
+                            +${fmt(reward.points)} pkr
+
+                        </strong>
+
+                    </div>
+
+                `).join("")
+
+                : `
+
+                    <div class="empty muted">
+
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+
+                        <h3>No rewards recorded yet.</h3>
+
+                    </div>
+
+                `;
+
+        } else {
+
+            $("history").textContent =
+                "Unable to load plans.";
+
+            $("rewards").textContent =
+                "Unable to load rewards.";
+
+        }
+
+        const failed = results.find(
+            result => result.status === "rejected"
+        );
+
+        if (failed) {
+
+            $("msg").textContent =
+                failed.reason.message;
+
+        }
+
+    }
+
+    // INITIAL LOAD
+
+    load();
+
+})();
+
+</script>
+
+</body>
+</html>

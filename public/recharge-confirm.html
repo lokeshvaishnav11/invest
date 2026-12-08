@@ -1,0 +1,831 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Select Payment Gateway</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --gradient: linear-gradient(
+        110deg,
+        #ed233d,
+        #a52965,
+        #205fd4
+    );
+    --muted: #9ba9c0;
+}
+
+body {
+    background: #15132e;
+    color: #fff;
+    font-family: 'Poppins', Arial, sans-serif;
+    min-height: 100vh;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    padding: 30px 18px 50px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+/* HEADER */
+
+.hero {
+    background: var(--gradient);
+    border: 1.5px solid #ffd166;
+    border-radius: 24px;
+    padding: 28px 12px;
+    text-align: center;
+    box-shadow: 0 12px 30px #00000030;
+    margin-bottom: 25px;
+}
+
+.hero h1 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.hero p {
+    font-size: 14px;
+    color: #f5e7f1;
+}
+
+.sandbox {
+    display: inline-block;
+    margin-top: 13px;
+    padding: 5px 12px;
+    border: 1px solid #ffffff50;
+    background: #ffffff20;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+/* AMOUNT CARD */
+
+.card {
+    background: linear-gradient(
+        145deg,
+        #151c32,
+        #0d172c
+    );
+    border: 1.5px solid #294b82;
+    border-radius: 22px;
+    padding: 20px 17px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 25px #00000025;
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.card-heading h3 {
+    font-size: 18px;
+    color: #cbd5e1;
+}
+
+.card-heading span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.amount-box {
+    background: #0b1223;
+    border: 1.5px solid #a5273e;
+    border-radius: 17px;
+    padding: 17px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.amount-box h2 {
+    font-size: 30px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.amount-box h2 span {
+    color: #ff5269;
+}
+
+.edit {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    background: #172b4b;
+    border: 1px solid #315b9a;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #ffd166;
+    font-size: 20px;
+}
+
+/* PAYMENT HEADING */
+
+.heading {
+    color: #cbd5e1;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.heading i {
+    color: #ffd166;
+    margin-right: 5px;
+}
+
+/* PAYMENT GRID */
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.payment-card {
+    position: relative;
+    min-width: 0;
+    background: linear-gradient(
+        145deg,
+        #151c32,
+        #0d172c
+    );
+    border-radius: 23px;
+    padding: 25px 13px 17px;
+    text-align: center;
+    box-shadow: 0 12px 30px #00000030;
+    transition: .25s;
+}
+
+.payment-card:hover {
+    transform: translateY(-3px);
+}
+
+.jazzcash {
+    border: 1.5px solid #ff304e;
+}
+
+.easypaisa {
+    border: 1.5px solid #2680ff;
+}
+
+.provider-tag {
+    position: absolute;
+    right: 8px;
+    top: 9px;
+    background: var(--gradient);
+    border: 1px solid #ffffff30;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.payment-logo {
+    width: 65px;
+    height: 65px;
+    margin: 5px auto 17px;
+    background: #fff;
+    border: 3px solid #294b82;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 6px 15px #00000030;
+}
+
+.payment-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+}
+
+.logo-fallback {
+    font-size: 27px;
+    font-weight: 800;
+    color: #e82c38;
+}
+
+.easypaisa .logo-fallback {
+    color: #00a85a;
+}
+
+.payment-card h2 {
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.payment-card p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* FEATURES */
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    border-top: 1px solid #294b82;
+    border-bottom: 1px solid #713047;
+    padding: 15px 0;
+    margin: 19px 0;
+}
+
+.feature i {
+    display: block;
+    font-size: 19px;
+    margin-bottom: 8px;
+    color: #ffd166;
+}
+
+.feature:nth-child(2) i {
+    color: #b8c8e1;
+}
+
+.feature:nth-child(3) i {
+    color: #b8c8e1;
+}
+
+.feature span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+/* PAYMENT BUTTON */
+
+.pay-btn {
+    width: 100%;
+    background: var(--gradient);
+    border: 0;
+    border-radius: 12px;
+    color: white;
+    padding: 14px 5px;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 7px 18px #205fd430;
+}
+
+.pay-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.gateway-status {
+    display: block;
+    color: #aebbd0;
+    font-size: 10px;
+    margin-top: 10px;
+}
+
+/* INFORMATION CARD */
+
+.info-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.info-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: linear-gradient(
+        135deg,
+        #442238,
+        #172b4b
+    );
+    border: 1px solid #80674b;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    color: #ffd166;
+    font-size: 22px;
+}
+
+.info-text {
+    flex: 1;
+}
+
+.info-text h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.info-text p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.return-btn {
+    display: block;
+    text-align: center;
+    padding: 14px;
+    background: #1b2540;
+    border: 1px solid #294b82;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+#msg {
+    color: #ff7186;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.notice {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 380px) {
+
+    main {
+        padding: 20px 11px;
+    }
+
+    .hero h1 {
+        font-size: 20px;
+    }
+
+    .payment-grid {
+        gap: 9px;
+    }
+
+    .payment-card {
+        padding: 24px 8px 14px;
+    }
+
+    .payment-card h2 {
+        font-size: 17px;
+    }
+
+    .payment-card p {
+        font-size: 10px;
+    }
+
+    .feature span {
+        font-size: 9px;
+    }
+
+    .pay-btn {
+        font-size: 13px;
+    }
+
+    .amount-box h2 {
+        font-size: 25px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .payment-card {
+        transition: none;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<main>
+
+    <!-- HEADER -->
+
+    <div class="hero">
+
+        <h1>Select Payment Gateway</h1>
+
+        <p>Choose your preferred payment method</p>
+
+        <span class="sandbox">
+            SANDBOX PREVIEW
+        </span>
+
+    </div>
+
+    <!-- AMOUNT -->
+
+    <div class="card">
+
+        <div class="card-heading">
+
+            <h3>Amount</h3>
+
+            <span>Test Amount</span>
+
+        </div>
+
+        <div class="amount-box">
+
+            <h2>
+
+                <span>Rs</span>
+
+                <strong id="displayAmount">—</strong>
+
+            </h2>
+
+            <a href="/deposit.html"
+               class="edit"
+               id="edit"
+               aria-label="Edit amount">
+
+                <i class="fa-solid fa-pen"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- PAYMENT METHODS -->
+
+    <h2 class="heading">
+
+        <i class="fa-solid fa-credit-card"></i>
+
+        Select Payment Method
+
+    </h2>
+
+    <div class="payment-grid">
+
+        <!-- JAZZCASH -->
+
+        <div class="payment-card jazzcash">
+
+            <span class="provider-tag">
+                Wallet
+            </span>
+
+            <div class="payment-logo">
+
+                <img
+                    src="/images/jazzcash.png"
+                    alt="JazzCash"
+                    onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+                >
+
+                <span class="logo-fallback" hidden>
+                    JC
+                </span>
+
+            </div>
+
+            <h2>JazzCash</h2>
+
+            <p>Mobile Wallet</p>
+
+            <div class="features">
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    <span>Wallet</span>
+
+                </div>
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <span>Gateway</span>
+
+                </div>
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    <span>Support</span>
+
+                </div>
+
+            </div>
+
+            <button
+                class="pay-btn"
+                id="jazzcashPay"
+                disabled
+            >
+
+                Pay Now
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </button>
+
+            <small class="gateway-status">
+
+                Gateway not connected
+
+            </small>
+
+        </div>
+
+        <!-- EASYPAISA -->
+
+        <div class="payment-card easypaisa">
+
+            <span class="provider-tag">
+                Wallet
+            </span>
+
+            <div class="payment-logo">
+
+                <img
+                    src="/images/easypaisa.png"
+                    alt="EasyPaisa"
+                    onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+                >
+
+                <span class="logo-fallback" hidden>
+                    e
+                </span>
+
+            </div>
+
+            <h2>EasyPaisa</h2>
+
+            <p>Mobile Wallet</p>
+
+            <div class="features">
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-bolt"></i>
+
+                    <span>Wallet</span>
+
+                </div>
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <span>Gateway</span>
+
+                </div>
+
+                <div class="feature">
+
+                    <i class="fa-solid fa-headset"></i>
+
+                    <span>Support</span>
+
+                </div>
+
+            </div>
+
+            <button
+                class="pay-btn"
+                id="easypaisaPay"
+                disabled
+            >
+
+                Pay Now
+
+                <i class="fa-solid fa-arrow-right"></i>
+
+            </button>
+
+            <small class="gateway-status">
+
+                Gateway not connected
+
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- PAYMENT INFORMATION -->
+
+    <div class="card info-card">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-lock"></i>
+
+        </div>
+
+        <div class="info-text">
+
+            <h3>Payment Gateway</h3>
+
+            <p>
+                Sandbox preview. No real payment
+                information is collected.
+            </p>
+
+        </div>
+
+        <i class="fa-solid fa-shield-halved"
+           style="color:#aebbd0;font-size:22px">
+        </i>
+
+    </div>
+
+    <p id="msg" role="status"></p>
+
+    <a href="/deposit.html"
+       class="return-btn"
+       id="back">
+
+        <i class="fa-solid fa-arrow-left"></i>
+
+        Back to Recharge
+
+    </a>
+
+    <p class="notice">
+
+        Payment interface preview only.
+        No real-money transactions.
+
+    </p>
+
+</main>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+// CHECK LOGIN
+
+const token =
+    localStorage.getItem("userToken") ||
+    localStorage.getItem("token");
+
+if (!token) {
+
+    location.replace("/login.html");
+
+}
+
+// GET AMOUNT FROM DEPOSIT PAGE
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+const amount = Number(
+    params.get("amount")
+);
+
+// VALIDATE AMOUNT
+
+const valid =
+    Number.isInteger(amount) &&
+    amount >= 1 &&
+    amount <= 10000;
+
+if (valid) {
+
+    $("displayAmount").textContent =
+        amount.toLocaleString("en-PK", {
+
+            minimumFractionDigits: 2,
+
+            maximumFractionDigits: 2
+
+        });
+
+    const depositUrl =
+        "/deposit.html?amount=" +
+        encodeURIComponent(amount);
+
+    $("edit").href = depositUrl;
+
+    $("back").href = depositUrl;
+
+} else {
+
+    $("displayAmount").textContent = "0.00";
+
+    $("msg").textContent =
+        "Invalid amount. Please go back and select an amount.";
+
+}
+
+
+let processing = false;
+
+const jazzcashBtn = $("jazzcashPay");
+const easypaisaBtn = $("easypaisaPay");
+
+async function createPayment(method) {
+
+    if (!valid || processing || !token) return;
+
+    processing = true;
+
+    jazzcashBtn.disabled = true;
+    easypaisaBtn.disabled = true;
+
+    $("msg").textContent = "Creating order...";
+
+    let redirecting = false;
+
+    try {
+
+        const response = await fetch("/api/payment/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token
+            },
+            body: JSON.stringify({ amount, method })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.status) {
+            throw new Error(data.message || "Order creation failed");
+        }
+
+        // gateway URL check, phir redirect
+        if (!data.url || !data.url.startsWith("https://www.lg-pay.com/")) {
+            throw new Error("Invalid payment URL received");
+        }
+
+        redirecting = true;
+        $("msg").textContent = "Redirecting to payment page...";
+        window.location.href = data.url;
+
+    } catch (error) {
+
+        $("msg").textContent = error.message;
+
+    } finally {
+
+        // redirect ho raha ho to buttons disabled hi rehne do (double click se bachne ke liye)
+        if (!redirecting) {
+            processing = false;
+            jazzcashBtn.disabled = !valid;
+            easypaisaBtn.disabled = !valid;
+        }
+
+    }
+
+}
+
+jazzcashBtn.textContent = "Test JazzCash";
+easypaisaBtn.textContent = "Test EasyPaisa";
+
+jazzcashBtn.disabled = !valid || !token;
+easypaisaBtn.disabled = !valid || !token;
+
+jazzcashBtn.onclick = () => createPayment("jazzcash");
+
+easypaisaBtn.onclick = () => createPayment("easypaisa");
+
+</script>
+
+</body>
+</html>

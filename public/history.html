@@ -1,0 +1,1284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Transaction History | Olpers Demo</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --red: #b60935;
+    --dark: #182132;
+    --muted: #929baa;
+    --green: #159b63;
+    --gradient: linear-gradient(135deg, #f0445e, #ad0730);
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f5f9;
+    color: var(--dark);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    min-height: 100vh;
+    padding-bottom: 115px;
+}
+
+/* HEADER */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--gradient);
+    color: white;
+    padding: 24px 20px 65px;
+    border-radius: 0 0 35px 35px;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    right: -80px;
+    top: -100px;
+    background: #ffffff10;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.topbar h1 {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.topbar a,
+.refresh-btn {
+    color: white;
+    font-size: 21px;
+}
+
+.refresh-btn {
+    background: transparent;
+    border: none;
+}
+
+.wallet {
+    margin-top: 30px;
+}
+
+.wallet p {
+    color: #ffe1e8;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.wallet h2 {
+    font-size: 35px;
+    font-weight: 900;
+}
+
+.content {
+    padding: 0 14px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: -40px;
+    position: relative;
+    z-index: 2;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #fff, #fafbfd);
+    border: 1px solid #e0e4eb;
+    border-radius: 23px;
+    padding: 19px 14px;
+    box-shadow: 0 9px 25px #18213210;
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 13px;
+}
+
+.stat-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+}
+
+.credit-icon {
+    background: #e5f7ed;
+    color: var(--green);
+}
+
+.debit-icon {
+    background: #fff0f3;
+    color: var(--red);
+}
+
+.stat-top span {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+.stat-card strong {
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.green {
+    color: var(--green);
+}
+
+.red {
+    color: var(--red);
+}
+
+/* SECTION TITLE */
+
+.heading {
+    margin: 27px 2px 15px;
+}
+
+.heading h2 {
+    font-size: 23px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+.heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* SEARCH BAR */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #dfe4eb;
+    border-radius: 17px;
+    padding: 14px 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 12px #18213205;
+}
+
+.search-box i {
+    color: var(--muted);
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: var(--dark);
+}
+
+/* FILTER TABS */
+
+.filters {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 3px 1px 12px;
+    margin-bottom: 6px;
+}
+
+.filters::-webkit-scrollbar {
+    display: none;
+}
+
+.filter {
+    border: 1px solid #e1e5eb;
+    border-radius: 25px;
+    background: white;
+    color: #8993a2;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.filter.active {
+    background: var(--gradient);
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 5px 12px #b6093525;
+}
+
+/* DATE GROUP */
+
+.date-label {
+    font-size: 12px;
+    color: #8993a2;
+    font-weight: 800;
+    padding: 12px 4px;
+}
+
+/* TRANSACTION CARD */
+
+.transaction {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 13px;
+    background: white;
+    border: 1px solid #e0e4eb;
+    border-radius: 19px;
+    margin-bottom: 11px;
+    box-shadow: 0 6px 16px #18213208;
+    transition: transform .2s;
+}
+
+.transaction:hover {
+    transform: translateY(-2px);
+}
+
+.transaction-icon {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.icon-credit {
+    background: #e7f8ee;
+    color: #159b63;
+}
+
+.icon-debit {
+    background: #fff0f3;
+    color: #b60935;
+}
+
+.icon-spin {
+    background: #fff4db;
+    color: #d79b17;
+}
+
+.icon-reward {
+    background: #f1e9ff;
+    color: #9155d5;
+}
+
+.transaction-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.transaction-info h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.transaction-info p {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.transaction-amount {
+    text-align: right;
+    max-width: 40%;
+    overflow-wrap: anywhere;
+}
+
+.transaction-amount strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+.status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #e9f8ef;
+    color: #159b63;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* EMPTY STATE */
+
+.empty {
+    background: white;
+    border: 1px solid #e1e5eb;
+    border-radius: 23px;
+    text-align: center;
+    padding: 40px 15px;
+    margin-top: 10px;
+}
+
+.empty-icon {
+    width: 85px;
+    height: 85px;
+    background: #fff0f3;
+    border-radius: 28px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    color: var(--red);
+    font-size: 35px;
+}
+
+.empty h3 {
+    font-size: 19px;
+    margin-bottom: 9px;
+}
+
+.empty p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.primary {
+    display: inline-block;
+    background: var(--gradient);
+    color: white;
+    border-radius: 14px;
+    padding: 13px 22px;
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 20px;
+}
+
+#msg {
+    color: var(--red);
+    text-align: center;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 22px 0;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: white;
+    border-top: 1px solid #e5e8ee;
+    padding: 14px 5px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 25px #18213210;
+    z-index: 100;
+}
+
+.nav-item {
+    color: #98a1af;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.nav-item i {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-nav {
+    position: relative;
+    padding-top: 38px;
+}
+
+.center-nav i {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 6px 18px #b6093535;
+    font-size: 27px;
+}
+
+@media (max-width: 360px) {
+
+    .content {
+        padding: 0 9px;
+    }
+
+    .transaction {
+        padding: 13px 10px;
+        gap: 9px;
+    }
+
+    .transaction-amount strong {
+        font-size: 14px;
+    }
+
+    .stat-card strong {
+        font-size: 21px;
+    }
+
+    .transaction-info h3 {
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+</style>
+</head>
+
+<body data-page="history" data-mode="user">
+
+<main>
+
+    <!-- HEADER -->
+
+    <div class="hero">
+
+        <div class="topbar">
+
+            <a href="/dashboard.html" aria-label="Back">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+            </a>
+
+            <h1>Transactions</h1>
+
+            <button class="refresh-btn"
+                    id="refresh"
+                    aria-label="Refresh transactions">
+
+                <i class="fa-solid fa-arrows-rotate"></i>
+
+            </button>
+
+        </div>
+
+        <div class="wallet">
+
+            <p>
+                <i class="fa-solid fa-wallet"></i>
+                Available Points Balance
+            </p>
+
+            <h2 id="balance">—</h2>
+
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <!-- STATISTICS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-icon credit-icon">
+
+                        <i class="fa-solid fa-arrow-down"></i>
+
+                    </div>
+
+                    <span>RECENT CREDIT</span>
+
+                </div>
+
+                <strong class="green" id="totalCredit">
+
+                    —
+
+                </strong>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <div class="stat-icon debit-icon">
+
+                        <i class="fa-solid fa-arrow-up"></i>
+
+                    </div>
+
+                    <span>RECENT DEBIT</span>
+
+                </div>
+
+                <strong class="red" id="totalDebit">
+
+                    —
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- TITLE -->
+
+        <div class="heading">
+
+            <h2>Points Activity</h2>
+
+            <p>All your recent transactions</p>     
+
+        <!-- SEARCH -->
+
+        <div class="search-box">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Search transactions..."
+                aria-label="Search transactions"
+                autocomplete="off"
+            >
+
+        </div>
+
+        <!-- FILTERS -->
+
+        <div class="filters">
+
+            <button class="filter active"
+                    data-filter="all">
+
+                All
+
+            </button>
+
+            <button class="filter" data-filter="deposit">
+
+                Add Points
+
+            </button>
+
+            <button class="filter" data-filter="withdraw">
+
+                Use Points
+
+            </button>
+
+            <button class="filter" data-filter="spin">
+
+                Spin
+
+            </button>
+
+            <button class="filter" data-filter="reward">
+
+                Rewards
+
+            </button>
+
+        </div>
+
+        <!-- TRANSACTION LIST -->
+
+        <div id="activity">
+
+            <div class="empty">
+
+                <div class="empty-icon">
+
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+
+                </div>
+
+                <h3>Loading transactions...</h3>
+
+            </div>
+
+        </div>
+
+      
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item">
+
+            <i class="fa-solid fa-house"></i>
+
+            Home
+
+        </a>
+
+        <a href="/spin.html" class="nav-item">
+
+            <i class="fa-solid fa-gift"></i>
+
+            Spin
+
+        </a>
+
+        <a href="/investment.html"
+           class="nav-item center-nav">
+
+            <i class="fa-solid fa-bolt"></i>
+
+            My Plans
+
+        </a>
+
+        <a href="/team.html" class="nav-item">
+
+            <i class="fa-solid fa-user-group"></i>
+
+            Team
+
+        </a>
+
+        <a href="/profile.html" class="nav-item">
+
+            <i class="fa-solid fa-circle-user"></i>
+
+            Profile
+
+        </a>
+
+    </nav>
+
+</main>
+
+<script>
+
+(() => {
+
+    const $ = id => document.getElementById(id);
+
+    let transactions = [];
+    let filter = "all";
+    let loading = false;
+
+    const format = value =>
+        Number(value || 0).toLocaleString("en-PK");
+
+    const escapeHTML = value => String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    // API REQUEST
+
+    async function request(url) {
+
+        const token =
+            localStorage.getItem("userToken") ||
+            localStorage.getItem("token");
+
+        if (!token) {
+
+            location.replace("/login.html");
+
+            throw new Error("Login required");
+        }
+
+        const response = await fetch(url, {
+
+            headers: {
+
+                Authorization: "Bearer " + token
+
+            }
+
+        });
+
+        if (response.status === 401) {
+
+            location.replace("/login.html");
+
+            throw new Error("Session expired");
+        }
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to load data"
+            );
+        }
+
+        return data;
+    }
+
+    // TRANSACTION TYPE CONFIGURATION
+
+    function getType(kind) {
+
+        const types = {
+
+            deposit: {
+                title: "Points Added",
+                icon: "fa-arrow-down",
+                className: "icon-credit"
+            },
+
+            withdraw: {
+                title: "Points Used",
+                icon: "fa-arrow-up",
+                className: "icon-debit"
+            },
+
+            spin: {
+                title: "Lucky Spin Reward",
+                icon: "fa-gift",
+                className: "icon-spin"
+            },
+
+            reward: {
+                title: "Daily Plan Reward",
+                icon: "fa-coins",
+                className: "icon-reward"
+            }
+
+        };
+
+        return types[kind] || {
+
+            title: "Points Activity",
+            icon: "fa-wallet",
+            className: "icon-credit"
+
+        };
+    }
+
+    // DATE FORMAT
+
+    function getDay(item) {
+
+        if (item.day) {
+
+            return String(item.day).slice(0, 10);
+
+        }
+
+        const date = new Date(item.createdAt);
+
+        if (Number.isNaN(date.getTime())) {
+
+            return "Unknown date";
+
+        }
+
+        const parts = new Intl.DateTimeFormat("en-CA", {
+
+            timeZone: "Asia/Karachi",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+
+        }).formatToParts(date);
+
+        const result = Object.fromEntries(
+
+            parts.map(p => [p.type, p.value])
+
+        );
+
+        return `${result.year}-${result.month}-${result.day}`;
+    }
+
+    function formatDay(day) {
+
+        const date = new Date(day + "T00:00:00Z");
+
+        if (Number.isNaN(date.getTime())) {
+
+            return day;
+
+        }
+
+        return date.toLocaleDateString("en-GB", {
+
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+
+        });
+    }
+
+    function getTime(value) {
+
+        if (!value) return "Recorded transaction";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+
+            return "Recorded transaction";
+
+        }
+
+        return date.toLocaleTimeString("en-PK", {
+
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "Asia/Karachi"
+
+        });
+    }
+
+    // UPDATE STATISTICS
+
+    function updateStats() {
+
+        let credit = 0;
+        let debit = 0;
+
+        transactions.forEach(item => {
+
+            const points = Number(item.points);
+
+            if (points > 0) {
+
+                credit += points;
+
+            } else if (points < 0) {
+
+                debit += Math.abs(points);
+
+            }
+
+        });
+
+        $("totalCredit").textContent =
+            "+" + format(credit) + " pkr";
+
+        $("totalDebit").textContent =
+            "-" + format(debit) + " pkr";
+    }
+
+    // RENDER TRANSACTIONS
+
+    function render() {
+
+        const search = $("search").value
+            .trim()
+            .toLowerCase();
+
+        const visible = transactions.filter(item => {
+
+            const type = getType(item.kind);
+
+            const matchFilter =
+                filter === "all" ||
+                item.kind === filter;
+
+            const text = [
+
+                type.title,
+                item.kind,
+                item.points,
+                getDay(item)
+
+            ].join(" ").toLowerCase();
+
+            return matchFilter && text.includes(search);
+
+        });
+
+        if (!visible.length) {
+
+            $("activity").innerHTML = `
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+
+                        <i class="fa-solid fa-receipt"></i>
+
+                    </div>
+
+                    <h3>No transactions found</h3>
+
+                    <p>
+
+                        ${
+                            transactions.length
+                            ? "Try a different search or filter."
+                            : "Your points activity will appear here."
+                        }
+
+                    </p>
+
+                    <a href="/dashboard.html"
+                       class="primary">
+
+                        Back to Home
+
+                    </a>
+
+                </div>
+
+            `;
+
+            return;
+        }
+
+        const groups = new Map();
+
+        visible.forEach(item => {
+
+            const day = getDay(item);
+
+            if (!groups.has(day)) {
+
+                groups.set(day, []);
+
+            }
+
+            groups.get(day).push(item);
+
+        });
+
+        $("activity").innerHTML = Array.from(groups)
+            .map(([day, items]) => {
+
+                return `
+
+                    <div class="date-label">
+
+                        <i class="fa-regular fa-calendar"></i>
+
+                        ${escapeHTML(formatDay(day))}
+
+                    </div>
+
+                    ${items.map(item => {
+
+                        const type = getType(item.kind);
+
+                        const points = Number(item.points);
+
+                        const positive = points >= 0;
+
+                        return `
+
+                            <article class="transaction">
+
+                                <div class="transaction-icon
+                                            ${type.className}">
+
+                                    <i class="fa-solid ${type.icon}"></i>
+
+                                </div>
+
+                                <div class="transaction-info">
+
+                                    <h3>
+                                        ${type.title}
+                                    </h3>
+
+                                    <p>
+                                        ${escapeHTML(getTime(item.createdAt))}
+                                    </p>
+
+                                </div>
+
+                                <div class="transaction-amount">
+
+                                    <strong class="${positive ? "green" : "red"}">
+
+                                        ${positive ? "+" : "-"}${format(Math.abs(points))} pkr
+
+                                    </strong>
+
+                                    <span class="status">
+
+                                        <i class="fa-solid fa-check"></i>
+
+                                        Recorded
+
+                                    </span>
+
+                                </div>
+
+                            </article>
+
+                        `;
+
+                    }).join("")}
+
+                `;
+
+            }).join("");
+    }
+
+    // FILTER BUTTONS
+
+    document.querySelectorAll("[data-filter]")
+        .forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                filter = button.dataset.filter;
+
+                document.querySelectorAll("[data-filter]")
+                    .forEach(item => {
+
+                        item.classList.toggle(
+                            "active",
+                            item === button
+                        );
+
+                    });
+
+                render();
+
+            });
+
+        });
+
+    // SEARCH
+
+    $("search").addEventListener("input", render);
+
+    // LOAD BACKEND DATA
+
+    async function load() {
+
+        if (loading) return;
+
+        loading = true;
+
+        $("refresh").disabled = true;
+
+        $("refresh").innerHTML = `
+            <i class="fa-solid fa-arrows-rotate fa-spin"></i>
+        `;
+
+        $("msg").textContent = "";
+
+        try {
+
+            const results = await Promise.allSettled([
+
+                request("/api/me"),
+
+                request("/api/transactions"),
+
+                request("/api/history")
+
+            ]);
+
+            // USER BALANCE
+
+            if (results[0].status === "fulfilled") {
+
+                $("balance").textContent =
+                    format(results[0].value.points) + " pkr";
+
+            }
+
+            // TRANSACTION HISTORY
+
+            const activity = results[1].status === "fulfilled"
+                && Array.isArray(results[1].value)
+                ? results[1].value
+                : [];
+
+            // DAILY PLAN REWARDS
+
+            const rewards = results[2].status === "fulfilled"
+                && Array.isArray(results[2].value.rewards)
+                ? results[2].value.rewards.map(item => ({
+
+                    ...item,
+
+                    kind: "reward"
+
+                }))
+                : [];
+
+            if (
+                results[1].status === "rejected" &&
+                results[2].status === "rejected"
+            ) {
+
+                throw new Error("Unable to load transaction history");
+
+            }
+
+            transactions = [
+
+                ...activity,
+
+                ...rewards
+
+            ].filter(item =>
+
+                item.points !== null &&
+                item.points !== undefined &&
+                Number.isFinite(Number(item.points))
+
+            ).sort((a, b) => {
+
+                const dateA = Date.parse(
+                    a.createdAt || a.day
+                ) || 0;
+
+                const dateB = Date.parse(
+                    b.createdAt || b.day
+                ) || 0;
+
+                return dateB - dateA;
+
+            });
+
+            updateStats();
+
+            render();
+
+            if (results.some(item => item.status === "rejected")) {
+
+                $("msg").textContent =
+                    "Some data could not be loaded. Totals may be incomplete. Please refresh.";
+
+            }
+
+        } catch (error) {
+
+            $("msg").textContent = error.message;
+
+            $("activity").innerHTML = `
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+
+                        <i class="fa-solid fa-circle-exclamation"></i>
+
+                    </div>
+
+                    <h3>Unable to load history</h3>
+
+                    <p>Please refresh and try again.</p>
+
+                </div>
+
+            `;
+
+        } finally {
+
+            loading = false;
+
+            $("refresh").disabled = false;
+
+            $("refresh").innerHTML = `
+                <i class="fa-solid fa-arrows-rotate"></i>
+            `;
+
+        }
+    }
+
+    // REFRESH BUTTON
+
+    $("refresh").addEventListener("click", load);
+
+    // INITIAL PAGE LOAD
+
+    load();
+
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,984 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Team | Olpers Demo</title>
+
+<link rel="stylesheet" href="/css/style.css">
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #b60935;
+    --dark: #182132;
+    --muted: #929ba9;
+    --gradient: linear-gradient(135deg, #f0445e, #b00832);
+}
+
+body[data-page="team"] {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f5f9;
+    color: var(--dark);
+    padding: 0;
+}
+
+.team-page {
+    max-width: 600px;
+    min-height: 100vh;
+    margin: auto;
+    padding: 0 0 115px;
+    background: #f3f5f9;
+    box-shadow: none;
+}
+
+/* HEADER */
+
+.team-header {
+    height: 145px;
+    background: var(--gradient);
+    border-radius: 0 0 35px 35px;
+    position: relative;
+    overflow: hidden;
+    padding: 23px;
+    color: white;
+    text-align: center;
+}
+
+.team-header::before {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -40px;
+    top: -90px;
+    border-radius: 50%;
+    background: #ffffff0b;
+}
+
+.team-header h1 {
+    font-size: 23px;
+    font-weight: 900;
+    position: relative;
+}
+
+.back-button {
+    position: absolute;
+    left: 23px;
+    top: 24px;
+    color: white;
+    font-size: 23px;
+    text-decoration: none;
+    z-index: 2;
+}
+
+/* CONTENT */
+
+.team-content {
+    padding: 0 15px;
+}
+
+/* TOP STATISTICS */
+
+.team-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    position: relative;
+    margin-top: -48px;
+    margin-bottom: 25px;
+    z-index: 5;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border: 1px solid #dce1e9;
+    border-radius: 23px;
+    padding: 20px 8px;
+    text-align: center;
+    box-shadow: 0 12px 25px #1821320d;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.stat-label i {
+    color: var(--red);
+    margin-right: 4px;
+}
+
+.stat-value {
+    font-size: 30px;
+    font-weight: 900;
+    color: #a40b30;
+}
+
+/* SECTION TITLE */
+
+.section-heading {
+    margin-bottom: 15px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+    font-weight: 900;
+    margin-bottom: 6px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* LEVEL CARD */
+
+.level-card {
+    background: white;
+    border: 1px solid #dce1e9;
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.level-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 19px 17px;
+}
+
+.level-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: var(--gradient);
+    color: white;
+    font-size: 23px;
+    font-weight: 900;
+    border-radius: 17px;
+    box-shadow: 0 6px 13px #b6093525;
+}
+
+.level-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.level-details h3 {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+.level-details p {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.level-percentage {
+    font-size: 21px;
+    color: var(--red);
+    font-weight: 900;
+}
+
+.level-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid #e3e6eb;
+}
+
+.level-stat {
+    padding: 15px 8px;
+    text-align: center;
+}
+
+.level-stat:first-child {
+    border-right: 1px solid #e3e6eb;
+}
+
+.level-stat span {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 7px;
+}
+
+.level-stat strong {
+    font-size: 23px;
+    font-weight: 800;
+}
+
+/* INVITE CARD */
+
+.invite-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: white;
+    border: 1px solid #dce1e9;
+    border-radius: 24px;
+    padding: 17px;
+    margin-bottom: 18px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.invite-icon {
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    background: var(--gradient);
+    color: white;
+    font-size: 23px;
+    box-shadow: 0 6px 13px #b6093525;
+}
+
+.invite-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.invite-details h3 {
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+.invite-details p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.invite-button {
+    text-decoration: none;
+    background: var(--gradient);
+    color: white;
+    padding: 13px 20px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 800;
+    transition: .2s;
+}
+
+.invite-button:active {
+    transform: scale(.95);
+}
+
+/* INFORMATION CARD */
+
+.info-card {
+    background: white;
+    border: 1px solid #dce1e9;
+    border-radius: 24px;
+    padding: 20px 17px;
+    margin-bottom: 20px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.info-card h3 {
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.info-card h3 i {
+    color: var(--red);
+    margin-right: 5px;
+}
+
+.info-card p {
+    color: #8993a2;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* TEAM MEMBERS */
+
+.members-card {
+    background: white;
+    border: 1px solid #dce1e9;
+    border-radius: 24px;
+    padding: 17px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.members-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.members-header h3 {
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.member-count {
+    background: #fff0f3;
+    color: var(--red);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.member-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.member-row:last-child {
+    border-bottom: none;
+}
+
+.member-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #fff0f3;
+    color: var(--red);
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 900;
+}
+
+.member-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.member-info strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.member-info small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.member-level {
+    font-size: 11px;
+    color: var(--red);
+    background: #fff0f3;
+    padding: 6px 9px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 25px 10px;
+    color: var(--muted);
+}
+
+.empty-state i {
+    font-size: 38px;
+    color: #c8ced8;
+    margin-bottom: 13px;
+}
+
+.empty-state p {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.empty-state small {
+    font-size: 12px;
+}
+
+#msg {
+    color: var(--red);
+    text-align: center;
+    font-size: 13px;
+    padding: 12px;
+}
+
+#msg:empty {
+    display: none;
+}
+
+.demo-note {
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 18px;
+}
+
+/* FIXED BOTTOM NAVIGATION */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    background: white;
+    border-top: 1px solid #e4e7ee;
+    padding: 14px 5px calc(14px + env(safe-area-inset-bottom));
+    z-index: 100;
+    box-shadow: 0 -5px 25px #1821320b;
+    margin: 0;
+}
+
+.nav-item {
+    color: #98a1af;
+    text-decoration: none;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 0;
+    background: transparent;
+}
+
+.nav-item i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 7px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-nav {
+    position: relative;
+    height: 48px;
+}
+
+.center-button {
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    transform: translateX(-50%);
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: var(--gradient);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    text-decoration: none;
+    box-shadow: 0 7px 20px #b6093535;
+}
+
+.center-label {
+    display: block;
+    margin-top: 38px;
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 700;
+}
+
+@media (max-width: 360px) {
+
+    .team-content {
+        padding: 0 10px;
+    }
+
+    .invite-card {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .invite-details h3 {
+        font-size: 16px;
+    }
+
+    .invite-button {
+        padding: 12px 14px;
+    }
+
+    .stat-label {
+        font-size: 10px;
+    }
+}
+
+</style>
+</head>
+
+<body data-page="team" data-mode="user">
+
+<main class="team-page">
+
+    <!-- HEADER -->
+
+    <div class="team-header">
+
+        <a href="/dashboard.html"
+           class="back-button"
+           aria-label="Back to dashboard">
+
+            <i class="fa-solid fa-arrow-left"></i>
+
+        </a>
+
+        <h1>Team</h1>
+
+    </div>
+
+    <div class="team-content">
+
+        <!-- TEAM STATISTICS -->
+
+        <div class="team-stats">
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+
+                    <i class="fa-solid fa-coins"></i>
+                    TEAM POINTS
+
+                </div>
+
+                <div class="stat-value" id="teamPoints">
+                    —
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+
+                    <i class="fa-solid fa-user-group"></i>
+                    TEAM MEMBERS
+
+                </div>
+
+                <div class="stat-value" id="refcount">
+                    —
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- TEAM LEVELS -->
+
+        <div class="section-heading">
+
+            <h2>Team levels</h2>
+
+            <p>Your referral structure</p>
+
+        </div>
+
+        <div class="level-card">
+
+            <div class="level-top">
+
+                <div class="level-icon">1</div>
+
+                <div class="level-details">
+
+                    <h3>Level 1</h3>
+
+                    <p>Direct referrals</p>
+
+                </div>
+
+                <div class="level-percentage">—</div>
+
+            </div>
+
+            <div class="level-bottom">
+
+                <div class="level-stat">
+
+                    <span>MEMBERS</span>
+
+                    <strong id="levelOneCount">—</strong>
+
+                </div>
+
+                <div class="level-stat">
+
+                    <span>TEAM POINTS</span>
+
+                    <strong id="levelOnePoints">—</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INVITE -->
+
+        <div class="invite-card">
+
+            <div class="invite-icon">
+
+                <i class="fa-solid fa-user-plus"></i>
+
+            </div>
+
+            <div class="invite-details">
+
+                <h3>Grow your team</h3>
+
+                <p>Share your referral link</p>
+
+            </div>
+
+            <a href="/referral.html"
+               class="invite-button">
+
+                Invite
+
+            </a>
+
+        </div>
+
+        <!-- INFORMATION -->
+
+        <div class="info-card">
+
+            <h3>
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                How your team works
+
+            </h3>
+
+            <p>
+                Members who register using your referral
+                code appear in your direct referral team.
+                Team points are not currently calculated.
+                Referrals do not generate cash income.
+            </p>
+
+        </div>
+
+        <!-- MEMBERS LIST -->
+
+        <div class="members-card">
+
+            <div class="members-header">
+
+                <h3>Team Members</h3>
+
+                <span class="member-count" id="memberCount">
+                    —
+                </span>
+
+            </div>
+
+            <div id="refrows">
+
+                <div class="empty-state">
+
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+
+                    <p>Loading team...</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div id="msg" role="status"></div>
+
+        <!-- <div class="demo-note">
+            Independent demo · Not affiliated with SOLARs.<br>
+            Virtual points only. No cash value or real payments.
+        </div> -->
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item">
+
+            <i class="fa-solid fa-house"></i>
+            Home
+
+        </a>
+
+        <a href="/spin.html" class="nav-item">
+
+            <i class="fa-solid fa-gift"></i>
+            Spin
+
+        </a>
+
+        <div class="center-nav">
+
+            <a href="/spin.html#treasure"
+               class="center-button"
+               aria-label="Treasure">
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </a>
+
+            <span class="center-label">Treasure</span>
+
+        </div>
+
+        <a href="/team.html" class="nav-item active">
+
+            <i class="fa-solid fa-user-group"></i>
+            Team
+
+        </a>
+
+        <a href="/profile.html" class="nav-item">
+
+            <i class="fa-solid fa-circle-user"></i>
+            Profile
+
+        </a>
+
+    </nav>
+
+</main>
+
+<script>
+
+(() => {
+
+    const msg = document.getElementById("msg");
+    const refrows = document.getElementById("refrows");
+
+    // User JWT token
+    const getToken = () =>
+        localStorage.getItem("userToken") ||
+        localStorage.getItem("token");
+
+    // API request helper
+    async function request(url) {
+
+        const token = getToken();
+
+        if (!token) {
+
+            window.location.replace("/login.html");
+
+            throw new Error("Login required");
+        }
+
+        const response = await fetch(url, {
+
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+
+        });
+
+        if (response.status === 401) {
+
+            window.location.replace("/login.html");
+
+            throw new Error("Session expired");
+        }
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to load team"
+            );
+        }
+
+        return data;
+    }
+
+    // Prevent unsafe HTML rendering
+    const escapeHTML = value => String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    // Format joining date
+    function formatDate(value) {
+
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Date unavailable";
+        }
+
+        return date.toLocaleDateString("en-GB", {
+
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            timeZone: "Asia/Karachi"
+
+        });
+    }
+
+    // Load referral count
+    async function loadCount() {
+
+        const data = await request("/api/referrals/count");
+
+        const count = Number(data.count || 0);
+
+        document.getElementById("refcount").textContent =
+            count;
+
+        document.getElementById("levelOneCount").textContent =
+            count;
+
+        document.getElementById("memberCount").textContent =
+            count + " Members";
+    }
+
+    // Load referral members
+    async function loadMembers() {
+
+        const members = await request("/api/referrals");
+
+        if (!Array.isArray(members)) {
+
+            throw new Error("Invalid referral response");
+        }
+
+        if (!members.length) {
+
+            refrows.innerHTML = `
+                <div class="empty-state">
+
+                    <i class="fa-solid fa-users"></i>
+
+                    <p>No team members yet</p>
+
+                    <small>
+                        Share your referral link to invite members.
+                    </small>
+
+                </div>
+            `;
+
+            return;
+        }
+
+        refrows.innerHTML = members.map(member => {
+
+            const username = String(
+                member.username || "Member"
+            );
+
+            const initial = username
+                .charAt(0)
+                .toUpperCase();
+
+            return `
+
+                <div class="member-row">
+
+                    <div class="member-avatar">
+
+                        ${escapeHTML(initial)}
+
+                    </div>
+
+                    <div class="member-info">
+
+                        <strong>
+                            ${escapeHTML(username)}
+                        </strong>
+
+                        <small>
+                            Joined ${escapeHTML(formatDate(member.createdAt))}
+                        </small>
+
+                    </div>
+
+                    <div class="member-level">
+
+                        Level 1
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }).join("");
+    }
+
+    // Initial page loading
+    Promise.allSettled([
+
+        loadCount(),
+
+        loadMembers()
+
+    ]).then(results => {
+
+        const failed = results.find(
+            item => item.status === "rejected"
+        );
+
+        if (failed) {
+
+            msg.textContent = failed.reason.message;
+        }
+
+        if (results[1].status === "rejected") {
+
+            refrows.textContent = "Unable to load members.";
+        }
+
+    });
+
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1029 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | solar Points</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --red: #bd0936;
+    --dark: #182132;
+    --muted: #939ba8;
+    --gradient: linear-gradient(135deg,#f32c56,#ad0730);
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f2f4f8;
+    color: var(--dark);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.dashboard {
+    max-width: 600px;
+    margin: auto;
+    padding-bottom: 110px;
+    min-height: 100vh;
+}
+
+.topbar {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 18px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--red);
+}
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    color: #777;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.header-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 15px;
+    background: #fff0f3;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.content {
+    padding: 13px;
+}
+
+.hero {
+    position: relative;
+    height: 190px;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 3px solid white;
+    background: var(--gradient);
+    box-shadow: 0 8px 20px #16203015;
+}
+
+.hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: white;
+    color: var(--red);
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.notice {
+    text-align: center;
+    color: #687180;
+    font-size: 11px;
+    padding: 10px 5px;
+    line-height: 1.6;
+}
+
+.wallet {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: white;
+    border-radius: 18px;
+    padding: 17px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 15px #17203008;
+}
+
+.wallet-label {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.wallet h2 {
+    font-size: 28px;
+    color: var(--red);
+}
+
+.wallet-icon {
+    width: 48px;
+    height: 48px;
+    background: #fff0f4;
+    color: var(--red);
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.quick-actions {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 7px;
+    margin-bottom: 20px;
+}
+
+.action-card {
+    min-width: 0;
+    background: linear-gradient(145deg,#fff,#f9fafc);
+    border: 1px solid #e5e8ee;
+    border-radius: 18px;
+    text-align: center;
+    padding: 18px 2px 14px;
+    box-shadow: 0 7px 15px #1d293910;
+}
+
+.action-card i {
+    display: block;
+    font-size: 23px;
+    color: var(--red);
+    margin-bottom: 10px;
+}
+
+.action-card span {
+    font-size: 10px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.action-card:active {
+    transform: scale(.96);
+}
+
+.plan-tabs {
+    display: flex;
+    padding: 5px;
+    border-radius: 40px;
+    background: white;
+    border: 1px solid #e1e4ea;
+    margin-bottom: 17px;
+}
+
+.tab {
+    width: 50%;
+    background: transparent;
+    border: 0;
+    color: #969ba7;
+    font-size: 15px;
+    font-weight: 800;
+    border-radius: 30px;
+    padding: 13px 5px;
+}
+
+.tab.active {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 4px 12px #d0093530;
+}
+
+.plan-card {
+    background: white;
+    border-radius: 23px;
+    padding: 12px;
+    margin-bottom: 17px;
+    border: 1px solid #e0e4eb;
+    box-shadow: 0 7px 20px #1720300b;
+    overflow: hidden;
+}
+
+.plan-body {
+    display: grid;
+    grid-template-columns: 42% minmax(0,1fr);
+    gap: 13px;
+    align-items: center;
+}
+
+.product-image {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    border-radius: 16px;
+    background: #fff0f3;
+}
+
+.plan-info h3 {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.price {
+    color: var(--red);
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 13px;
+}
+
+.price small {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.plan-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 11px 0;
+    border-top: 1px solid #edf0f3;
+    font-size: 12px;
+}
+
+.plan-row span {
+    color: #6e7684;
+}
+
+.plan-row i {
+    color: var(--red);
+    margin-right: 5px;
+}
+
+.buy-btn {
+    width: 100%;
+    background: var(--gradient);
+    border: 0;
+    color: white;
+    padding: 15px 10px;
+    border-radius: 17px;
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 12px;
+    box-shadow: 0 5px 12px #b7073225;
+}
+
+.empty {
+    background: white;
+    border-radius: 20px;
+    padding: 30px 15px;
+    text-align: center;
+    color: #89919d;
+}
+
+#msg,
+#sheetMsg {
+    color: var(--red);
+    text-align: center;
+    font-size: 13px;
+    padding: 10px;
+}
+
+/* PURCHASE POPUP */
+
+.purchase-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow: auto;
+    border: 0;
+    border-radius: 30px 30px 0 0;
+    padding: 12px 17px 22px;
+    background: white;
+    color: var(--dark);
+}
+
+.purchase-sheet[open] {
+    animation: slideUp .25s ease-out;
+}
+
+.purchase-sheet::backdrop {
+    background: rgba(20,30,50,.55);
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.handle {
+    width: 48px;
+    height: 6px;
+    background: #d6dce5;
+    border-radius: 10px;
+    margin: 0 auto 20px;
+}
+
+.sheet-title {
+    text-align: center;
+    font-size: 23px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.sheet-price {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.sheet-price p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.sheet-price h2 {
+    font-size: 38px;
+    color: var(--red);
+    font-weight: 900;
+}
+
+.sheet-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.detail-box {
+    background: #fae9ee;
+    border-radius: 17px;
+    padding: 17px 8px;
+    text-align: center;
+}
+
+.detail-box p {
+    color: #8993a2;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.detail-box strong {
+    color: var(--red);
+    font-size: 17px;
+}
+
+.sheet-actions {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.sheet-actions button {
+    border: 0;
+    border-radius: 30px;
+    padding: 16px 8px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.cancel-btn {
+    background: #edf0f4;
+    color: #8993a2;
+}
+
+.confirm-btn {
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 6px 15px #bd093630;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    padding: 12px 5px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 25px #17203012;
+    z-index: 100;
+}
+
+.nav-item {
+    color: #9aa3af;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.nav-item i {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 6px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-nav {
+    position: relative;
+    height: 48px;
+}
+
+.center-button {
+    position: absolute;
+    width: 63px;
+    height: 63px;
+    top: -27px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--gradient);
+    border: 4px solid white;
+    box-shadow: 0 6px 15px #b7073240;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+}
+
+.center-label {
+    display: block;
+    margin-top: 38px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+@media(min-width:500px) {
+    .hero { height: 240px; }
+    .product-image { height: 205px; }
+    .action-card span { font-size: 12px; }
+}
+
+@media(max-width:360px) {
+    .content { padding: 9px; }
+    .price { font-size: 21px; }
+    .product-image { height: 145px; }
+    .action-card span { font-size: 9px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * { animation: none !important; }
+}
+</style>
+</head>
+
+<body data-page="dashboard" data-mode="user">
+
+<main class="dashboard">
+
+    <div class="topbar">
+
+        <div class="logo">
+       Solar plans
+            <!-- <small>INDEPENDENT DEMO</small> -->
+        </div>
+
+        <div class="header-actions">
+            <a href="/history.html" class="header-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+            </a>
+
+            <a href="/profile.html" class="header-icon">
+                <i class="fa-solid fa-user"></i>
+            </a>
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <div class="hero">
+            <img src="/olpers/image01.jpeg" alt="Product reference">
+            <!-- <div class="hero-label">Virtual Points</div> -->
+        </div>
+
+        <!-- <div class="notice">
+            Independent demo. Not affiliated with SOLARs.
+            Virtual points only. No cash value or real payments.
+        </div> -->
+
+        <div class="wallet">
+
+            <div>
+                <div class="wallet-label">Wallet Balance</div>
+                <h2 id="balance">—</h2>
+            </div>
+
+            <div class="wallet-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+
+        </div>
+
+        <div class="quick-actions">
+
+            <a href="/deposit.html" class="action-card">
+                <i class="fa-solid fa-credit-card"></i>
+                <span>Deposit Points</span>
+            </a>
+
+            <a href="/withdraw.html" class="action-card">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                <span>Withdrawal Points</span>
+            </a>
+
+            <a href="/investment.html" class="action-card">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>My Plans</span>
+            </a>
+
+            <a href="/referral.html" class="action-card">
+                <i class="fa-solid fa-qrcode"></i>
+                <span>Refer</span>
+            </a>
+
+            <a href="/history.html" class="action-card">
+                <i class="fa-solid fa-clock"></i>
+                <span>History</span>
+            </a>
+
+        </div>
+
+        <div class="plan-tabs">
+
+            <button class="tab active" data-tier="normal">
+                Normal Plan
+            </button>
+
+            <button class="tab" data-tier="vip">
+                VIP Plan
+            </button>
+
+        </div>
+
+        <div id="planList">
+            <div class="empty">Loading plans...</div>
+        </div>
+
+        <div id="msg" role="status"></div>
+
+    </div>
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item active">
+            <i class="fa-solid fa-house"></i>
+            Home
+        </a>
+
+        <a href="/spin.html" class="nav-item">
+            <i class="fa-solid fa-gift"></i>
+            Spin
+        </a>
+
+        <div class="center-nav">
+
+            <a href="/investment.html" class="center-button">
+                <i class="fa-solid fa-bolt"></i>
+            </a>
+
+            <span class="center-label">Plans</span>
+
+        </div>
+
+        <a href="/team.html" class="nav-item">
+            <i class="fa-solid fa-user-group"></i>
+            Team
+        </a>
+
+        <a href="/profile.html" class="nav-item">
+            <i class="fa-solid fa-circle-user"></i>
+            Profile
+        </a>
+
+    </nav>
+
+</main>
+
+<!-- BUY NOW POPUP -->
+
+<dialog id="purchaseSheet"
+        class="purchase-sheet"
+        aria-labelledby="sheetTitle">
+
+    <div class="handle"></div>
+
+    <h2 class="sheet-title" id="sheetTitle">
+        Plan
+    </h2>
+
+    <div class="sheet-price">
+        <p>Plan Amount</p>
+        <h2 id="sheetPrice">0 pkr</h2>
+    </div>
+
+    <div class="sheet-details">
+
+        <div class="detail-box">
+            <p>Daily Points</p>
+            <strong id="sheetDaily">0</strong>
+        </div>
+
+        <div class="detail-box">
+            <p>Duration / Total</p>
+            <strong id="sheetTotal">0</strong>
+        </div>
+
+    </div>
+
+    <div id="sheetMsg" role="status"></div>
+
+    <div class="sheet-actions">
+
+        <button id="cancelBuy" class="cancel-btn">
+            Cancel
+        </button>
+
+        <button id="confirmBuy" class="confirm-btn">
+            Confirm Buy
+        </button>
+
+    </div>
+
+    <p class="notice">
+        Invest now
+    </p>
+
+</dialog>
+
+<script>
+
+(() => {
+
+    const $ = id => document.getElementById(id);
+
+    let currentTier = "normal";
+    let allPlans = [];
+    let selected = null;
+
+    const list = $("planList");
+    const sheet = $("purchaseSheet");
+    const confirmBuy = $("confirmBuy");
+
+    const format = value =>
+        Number(value || 0).toLocaleString("en-PK");
+
+    const escapeHTML = value => String(value ?? "")
+        .replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+
+    async function request(url, options = {}) {
+
+        const token =
+            localStorage.getItem("userToken") ||
+            localStorage.getItem("token");
+
+        if (!token) {
+            location.replace("/login.html");
+            throw new Error("Login required");
+        }
+
+        const response = await fetch(url, {
+
+            ...options,
+
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token
+            }
+
+        });
+
+        if (response.status === 401) {
+            location.replace("/login.html");
+            throw new Error("Session expired");
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Request failed");
+        }
+
+        return data;
+
+    }
+
+   function renderPlans() {
+
+    const plans = allPlans.filter(plan =>
+        String(plan.tier).toLowerCase() === currentTier
+    );
+
+    if (!plans.length) {
+
+        list.innerHTML = `
+            <div class="empty">
+                No plans available.
+            </div>
+        `;
+
+        return;
+    }
+
+    list.innerHTML = plans.map((plan, index) => {
+
+        const total =
+            Number(plan.reward) * Number(plan.days);
+
+        // NORMAL AND VIP IMAGE LOGIC
+
+        const image = currentTier === "vip"
+            ? `/olpers/v${(index % 2) + 1}.jpeg`
+            : `/olpers/n${(index % 5) + 1}.jpeg`;
+
+        return `
+
+            <article class="plan-card">
+
+                <div class="plan-body">
+
+                    <img class="product-image"
+                         src="${image}"
+                         alt="${escapeHTML(plan.title)}"
+                         onerror="this.onerror=null;this.src='/olpers/image01.jpeg';">
+
+                    <div class="plan-info">
+
+                        <h3>${escapeHTML(plan.title)}</h3>
+
+                        <div class="price">
+
+                            ${format(plan.cost)}
+
+                            <small>
+                                PTS / ${format(plan.days)} Days
+                            </small>
+
+                        </div>
+
+                        <div class="plan-row">
+
+                            <span>
+                                <i class="fa-solid fa-chart-simple"></i>
+                                Daily
+                            </span>
+
+                            <strong>
+                                ${format(plan.reward)} PTS
+                            </strong>
+
+                        </div>
+
+                        <div class="plan-row">
+
+                            <span>
+                                <i class="fa-solid fa-layer-group"></i>
+                                Total
+                            </span>
+
+                            <strong>
+                                ${format(total)} PTS
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <button class="buy-btn"
+                        data-plan="${escapeHTML(plan._id)}">
+
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    Buy Now
+
+                </button>
+
+            </article>
+
+        `;
+
+    }).join("");
+
+}
+
+    document.querySelectorAll(".tab").forEach(tab => {
+
+        tab.addEventListener("click", () => {
+
+            document.querySelectorAll(".tab")
+                .forEach(item =>
+                    item.classList.remove("active")
+                );
+
+            tab.classList.add("active");
+
+            currentTier = tab.dataset.tier;
+
+            renderPlans();
+
+        });
+
+    });
+
+    async function loadPlans() {
+
+        try {
+
+            const data = await request("/api/plans");
+
+            allPlans = Array.isArray(data) ? data : [];
+
+            renderPlans();
+
+        } catch (error) {
+
+            list.textContent = error.message;
+
+        }
+
+    }
+
+    async function loadBalance() {
+
+        const user = await request("/api/me");
+
+        $("balance").textContent =
+            format(user.points) + " pkr";
+
+    }
+
+    // OPEN PURCHASE POPUP
+
+    list.addEventListener("click", event => {
+
+        const button = event.target.closest("[data-plan]");
+
+        if (!button) return;
+
+        selected = allPlans.find(plan =>
+            String(plan._id) === button.dataset.plan
+        );
+
+        if (!selected) return;
+
+        $("sheetTitle").textContent = selected.title;
+
+        $("sheetPrice").textContent =
+            format(selected.cost) + " pkr";
+
+        $("sheetDaily").textContent =
+            format(selected.reward) + " pkr";
+
+        $("sheetTotal").textContent =
+            selected.days + " Days / " +
+            format(selected.days * selected.reward) + " pkr";
+
+        $("sheetMsg").textContent = "";
+
+        sheet.showModal();
+
+    });
+
+    $("cancelBuy").onclick = () => {
+
+        if (!confirmBuy.disabled) sheet.close();
+
+    };
+
+    sheet.addEventListener("cancel", event => {
+
+        if (confirmBuy.disabled) event.preventDefault();
+
+    });
+
+    // CONFIRM PURCHASE
+
+    confirmBuy.onclick = async () => {
+
+        if (!selected || confirmBuy.disabled) return;
+
+        confirmBuy.disabled = true;
+
+        confirmBuy.textContent = "Processing...";
+
+        try {
+
+            const user = await request("/api/me");
+
+            const balance = Number(user.points);
+            const cost = Number(selected.cost);
+
+            if (
+                !Number.isFinite(balance) ||
+                !Number.isFinite(cost) ||
+                cost <= 0
+            ) {
+                throw new Error("Invalid balance or plan");
+            }
+
+            // INSUFFICIENT BALANCE
+
+            if (balance < cost) {
+
+                const required = Math.ceil(cost - balance);
+
+                location.href =
+                    "/deposit.html?amount=" +
+                    encodeURIComponent(required);
+
+                return;
+
+            }
+
+            // SUFFICIENT BALANCE
+
+            await request("/api/plans/buy", {
+
+                method: "POST",
+
+                body: JSON.stringify({
+                    planId: selected._id
+                })
+
+            });
+
+            sheet.close();
+
+            $("msg").textContent =
+                "Plan purchased successfully using virtual points.";
+
+            loadBalance().catch(error => {
+                $("msg").textContent = error.message;
+            });
+
+        } catch (error) {
+
+            $("sheetMsg").textContent = error.message;
+
+        } finally {
+
+            confirmBuy.disabled = false;
+
+            confirmBuy.textContent = "Confirm Buy";
+
+        }
+
+    };
+
+    loadPlans();
+
+    loadBalance().catch(error => {
+        $("msg").textContent = error.message;
+    });
+
+})();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1487 @@
+
+require("dotenv").config();
+
+const express = require("express");
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const cron = require("node-cron");
+const rateLimit = require("express-rate-limit");
+const crypto = require("crypto");
+const axios = require("axios");
+const querystring = require("querystring")
+
+const {
+    User,
+    Plan,
+    Enrollment,
+    Ledger,
+    Activity,
+    Spin,
+    Recharge,
+    Withdrawal
+} = require('./models');
+
+const app = express();
+
+const PORT = process.env.PORT || 3000;
+const JWT_SECRET = process.env.JWT_SECRET;
+const TIMEZONE = "Asia/Karachi";
+
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+    throw new Error(
+        "Set JWT_SECRET to at least 32 characters"
+    );
+}
+
+
+// ==================================================
+// MIDDLEWARE
+// ==================================================
+
+app.use(express.json({ limit: "20kb" }));
+
+app.use(express.static("public"));
+
+
+// ==================================================
+// API ALIASES
+// ==================================================
+
+app.use((req, res, next) => {
+
+    const aliases = {
+        "/api/auth/register": "/api/register",
+        "/api/auth/login": "/api/login",
+        "/api/dashboard": "/api/me"
+    };
+
+    if (aliases[req.url]) {
+        req.url = aliases[req.url];
+    }
+
+    next();
+});
+
+
+// ==================================================
+// ASYNC ERROR HANDLER
+// ==================================================
+
+const wrap = (fn) => {
+    return (req, res, next) => {
+        Promise.resolve(
+            fn(req, res, next)
+        ).catch(next);
+    };
+};
+
+
+// ==================================================
+// USER AUTHENTICATION
+// ==================================================
+
+const auth = wrap(async (req, res, next) => {
+
+    let userId;
+
+    try {
+
+        const token = (
+            req.headers.authorization || ""
+        ).replace(/^Bearer /, "");
+
+        const decoded = jwt.verify(
+            token,
+            JWT_SECRET
+        );
+
+        userId = decoded.sub;
+
+    } catch (error) {
+
+        return res.sendStatus(401);
+    }
+
+    req.user = await User.findById(userId);
+
+    if (!req.user) {
+        return res.sendStatus(401);
+    }
+
+    next();
+});
+
+
+// ==================================================
+// ADMIN AUTHENTICATION
+// ==================================================
+
+const admin = (req, res, next) => {
+
+    if (req.user.role !== "admin") {
+        return res.sendStatus(403);
+    }
+
+    next();
+};
+
+
+// ==================================================
+// RATE LIMIT
+// ==================================================
+
+const loginLimit = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30
+});
+
+
+// ==================================================
+// DATE HELPERS - PAKISTAN TIMEZONE
+// ==================================================
+
+const day = () => {
+
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIMEZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+};
+
+
+const plus = (date, days) => {
+
+    const newDate = new Date(
+        date + "T00:00:00Z"
+    );
+
+    newDate.setUTCDate(
+        newDate.getUTCDate() + days
+    );
+
+    return newDate.toISOString().slice(0, 10);
+};
+
+
+// ==================================================
+// 1. USER REGISTER
+// ==================================================
+
+app.post(
+    "/api/register",
+    loginLimit,
+    wrap(async (req, res) => {
+
+        const { username, password } = req.body;
+
+        // if (
+        //     typeof username !== "string" ||
+        //     !/^[a-zA-Z0-9_]{3,30}$/.test(username) ||
+        //     typeof password !== "string" ||
+        //     password.length < 8 ||
+        //     Buffer.byteLength(password) > 72
+        // ) {
+        //     return res.status(400).json({
+        //         error: "Invalid username or password"
+        //     });
+        // }
+
+        let referrer = null;
+
+        if (req.body.referral) {
+
+            referrer = await User.findOne({
+                username: String(
+                    req.body.referral
+                ).toLowerCase(),
+
+                role: "user"
+            });
+
+            if (!referrer) {
+                return res.status(400).json({
+                    error: "Invalid referral"
+                });
+            }
+        }
+
+        const passwordHash = await bcrypt.hash(
+            password,
+            12
+        );
+
+        await User.create({
+            username: username.toLowerCase(),
+            hash: passwordHash,
+            referrer: referrer
+                ? referrer.id
+                : undefined
+        });
+
+        res.json({
+            ok: true
+        });
+    })
+);
+
+
+// ==================================================
+// 2. USER LOGIN
+// ==================================================
+
+app.post(
+    "/api/login",
+    loginLimit,
+    wrap(async (req, res) => {
+
+        const username = String(
+            req.body.username || ""
+        ).toLowerCase();
+
+        const password = String(
+            req.body.password || ""
+        );
+
+        const user = await User.findOne({
+            username
+        });
+
+        if (
+            !user ||
+            !await bcrypt.compare(password, user.hash)
+        ) {
+            return res.status(401).json({
+                error: "Invalid credentials"
+            });
+        }
+
+        const token = jwt.sign(
+            { sub: user.id },
+            JWT_SECRET,
+            { expiresIn: "8h" }
+        );
+
+        res.json({
+            token,
+            role: user.role
+        });
+    })
+);
+
+
+// ==================================================
+// 3. USER PROFILE / DASHBOARD
+// ==================================================
+
+app.get("/api/me", auth, (req, res) => {
+
+    res.json({
+        username: req.user.username,
+        points: req.user.points,
+        role: req.user.role
+    });
+});
+
+
+// ==================================================
+// 4. USER PLAN LIST
+// ==================================================
+
+app.get(
+    "/api/plans",
+    auth,
+    wrap(async (req, res) => {
+
+        const plans = await Plan.find({
+            active: true
+        });
+
+        res.json(plans);
+    })
+);
+
+
+// ==================================================
+// 5. ADMIN PLAN LIST
+// ==================================================
+
+app.get(
+    "/api/admin/plans",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        const plans = await Plan.find();
+
+        res.json(plans);
+    })
+);
+
+
+// ==================================================
+// PLAN DATA HELPER
+// ==================================================
+
+const planData = (body) => {
+
+    return {
+        title: String(body.title || "").trim(),
+        tier: body.tier,
+        cost: Number(body.cost),
+        reward: Number(body.reward),
+        days: Number(body.days)
+    };
+};
+
+
+// ==================================================
+// 6. ADMIN CREATE PLAN
+// ==================================================
+
+app.post(
+    "/api/admin/plans",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        const plan = await Plan.create(
+            planData(req.body)
+        );
+
+        res.json(plan);
+    })
+);
+
+
+// ==================================================
+// 7. ADMIN UPDATE PLAN
+// ==================================================
+
+app.put(
+    "/api/admin/plans/:id",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        const plan = await Plan.findByIdAndUpdate(
+            req.params.id,
+            planData(req.body),
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        res.status(plan ? 200 : 404).json(plan);
+    })
+);
+
+
+// ==================================================
+// 8. ADMIN ARCHIVE PLAN
+// ==================================================
+
+app.delete(
+    "/api/admin/plans/:id",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        await Plan.findByIdAndUpdate(
+            req.params.id,
+            {
+                active: false
+            }
+        );
+
+        res.json({
+            ok: true
+        });
+    })
+);
+
+
+// ==================================================
+// 9. USER BUY DEMO PLAN
+// ==================================================
+
+app.post(
+    [
+        "/api/enroll/:id",
+        "/api/plans/buy"
+    ],
+    auth,
+    wrap(async (req, res) => {
+
+        const planId =
+            req.params.id || req.body.planId;
+
+        await mongoose.connection.transaction(
+            async (session) => {
+
+                const plan = await Plan.findOne({
+                    _id: planId,
+                    active: true
+                }).session(session);
+
+                if (!plan) {
+                    throw new Error("Plan unavailable");
+                }
+
+                const user = await User.findOneAndUpdate(
+                    {
+                        _id: req.user.id,
+                        points: {
+                            $gte: plan.cost
+                        }
+                    },
+                    {
+                        $inc: {
+                            points: -plan.cost
+                        }
+                    },
+                    { session }
+                );
+
+                if (!user) {
+                    throw new Error(
+                        "Not enough demo points"
+                    );
+                }
+
+                await Enrollment.create(
+                    [
+                        {
+                            user: user.id,
+                            plan: plan.id,
+                            title: plan.title,
+                            reward: plan.reward,
+                            days: plan.days,
+                            firstDay: plus(day(), 1)
+                        }
+                    ],
+                    { session }
+                );
+            }
+        );
+
+        res.json({
+            ok: true
+        });
+    })
+);
+
+
+// ==================================================
+// 10. USER PLAN AND REWARD HISTORY
+// ==================================================
+
+app.get(
+    "/api/history",
+    auth,
+    wrap(async (req, res) => {
+
+        const plans = await Enrollment.find({
+            user: req.user.id
+        });
+
+        const rewards = await Ledger.find({
+            user: req.user.id
+        })
+            .sort({ day: -1 })
+            .limit(100);
+
+        res.json({
+            plans,
+            rewards
+        });
+    })
+);
+
+
+// ==================================================
+// 11. DAILY VIRTUAL REWARD PROCESSING
+// ==================================================
+
+async function rewards() {
+
+    const today = day();
+
+    const enrollments = Enrollment.find({
+        firstDay: {
+            $lte: today
+        }
+    }).cursor();
+
+    for await (const enrollment of enrollments) {
+
+        for (
+            let i = 0;
+            i < enrollment.days;
+            i++
+        ) {
+
+            const rewardDay = plus(
+                enrollment.firstDay,
+                i
+            );
+
+            if (rewardDay > today) {
+                break;
+            }
+
+            try {
+
+                await mongoose.connection.transaction(
+                    async (session) => {
+
+                        const alreadyCredited =
+                            await Ledger.exists({
+                                enrollment: enrollment.id,
+                                day: rewardDay
+                            }).session(session);
+
+                        if (alreadyCredited) {
+                            return;
+                        }
+
+                        await Ledger.create(
+                            [
+                                {
+                                    user: enrollment.user,
+                                    enrollment: enrollment.id,
+                                    day: rewardDay,
+                                    points: enrollment.reward
+                                }
+                            ],
+                            { session }
+                        );
+
+                        await User.updateOne(
+                            {
+                                _id: enrollment.user
+                            },
+                            {
+                                $inc: {
+                                    points: enrollment.reward
+                                }
+                            },
+                            { session }
+                        );
+                    }
+                );
+
+            } catch (error) {
+
+                if (error.code !== 11000) {
+                    console.error(error.message);
+                }
+            }
+        }
+    }
+}
+
+
+// ==================================================
+// 12. USER REFERRAL LIST
+// ==================================================
+
+app.get(
+    "/api/referrals",
+    auth,
+    wrap(async (req, res) => {
+
+        const referrals = await User.find({
+            referrer: req.user.id
+        }).select("username createdAt -_id");
+
+        res.json(referrals);
+    })
+);
+
+
+// ==================================================
+// 13. USER REFERRAL COUNT
+// ==================================================
+
+app.get(
+    "/api/referrals/count",
+    auth,
+    wrap(async (req, res) => {
+
+        const count = await User.countDocuments({
+            referrer: req.user.id
+        });
+
+        res.json({
+            count
+        });
+    })
+);
+
+
+// ==================================================
+// 14. ADMIN LOGIN
+// ==================================================
+
+app.post(
+    "/api/admin/login",
+    loginLimit,
+    wrap(async (req, res) => {
+
+        const username = String(
+            req.body.username || ""
+        ).toLowerCase();
+
+        const password = String(
+            req.body.password || ""
+        );
+
+        const user = await User.findOne({
+            username,
+            role: "admin"
+        });
+
+        if (
+            !user ||
+            !await bcrypt.compare(password, user.hash)
+        ) {
+            return res.sendStatus(401);
+        }
+
+        const token = jwt.sign(
+            { sub: user.id },
+            JWT_SECRET,
+            { expiresIn: "8h" }
+        );
+
+        res.json({
+            token,
+            role: user.role
+        });
+    })
+);
+
+
+// ==================================================
+// 15. DEMO DEPOSIT AND WITHDRAWAL
+// ==================================================
+
+for (const kind of ["deposit", "withdraw"]) {
+
+    app.post(
+        "/api/" + kind,
+        auth,
+
+        rateLimit({
+            windowMs: 60 * 1000,
+            limit: 10
+        }),
+
+        wrap(async (req, res) => {
+
+            const amount = Number(req.body.amount);
+
+            if (
+                !Number.isSafeInteger(amount) ||
+                amount < 1 ||
+                amount > 10000
+            ) {
+                return res.status(400).json({
+                    error: "Enter 1–10000 demo points"
+                });
+            }
+
+            const delta = kind === "deposit"
+                ? amount
+                : -amount;
+
+            await mongoose.connection.transaction(
+                async (session) => {
+
+                    const user =
+                        await User.findOneAndUpdate(
+                            {
+                                _id: req.user.id,
+
+                                points: kind === "withdraw"
+                                    ? { $gte: amount }
+                                    : {
+                                        $lte: 100000000 - amount
+                                    }
+                            },
+                            {
+                                $inc: {
+                                    points: delta
+                                }
+                            },
+                            { session }
+                        );
+
+                    if (!user) {
+                        throw new Error(
+                            "Insufficient points or balance limit"
+                        );
+                    }
+
+                    await Activity.create(
+                        [
+                            {
+                                user: user.id,
+                                kind,
+                                points: delta,
+                                day: day()
+                            }
+                        ],
+                        { session }
+                    );
+                }
+            );
+
+            res.json({
+                ok: true
+            });
+        })
+    );
+}
+
+
+// ==================================================
+// 16. SPIN API
+// ==================================================
+
+app.post(
+    "/api/spin",
+    auth,
+    wrap(async (req, res) => {
+
+        const prizes = [5, 10, 20, 50];
+
+        const points = prizes[
+            crypto.randomInt(prizes.length)
+        ];
+
+        await mongoose.connection.transaction(
+            async (session) => {
+
+                await Spin.create(
+                    [
+                        {
+                            user: req.user.id,
+                            day: day(),
+                            points
+                        }
+                    ],
+                    { session }
+                );
+
+                await User.updateOne(
+                    {
+                        _id: req.user.id
+                    },
+                    {
+                        $inc: {
+                            points
+                        }
+                    },
+                    { session }
+                );
+
+                await Activity.create(
+                    [
+                        {
+                            user: req.user.id,
+                            kind: "spin",
+                            points,
+                            day: day()
+                        }
+                    ],
+                    { session }
+                );
+            }
+        );
+
+        res.json({
+            points
+        });
+    })
+);
+
+
+// ==================================================
+// 17. TRANSACTION HISTORY
+// ==================================================
+
+app.get(
+    "/api/transactions",
+    auth,
+    wrap(async (req, res) => {
+
+        const transactions = await Activity.find({
+            user: req.user.id
+        })
+            .sort({ createdAt: -1 })
+            .limit(100);
+
+        res.json(transactions);
+    })
+);
+
+
+// ==================================================
+// 18. ADMIN USER LIST
+// ==================================================
+
+app.get(
+    "/api/admin/users",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        const users = await User.find({
+            role: "user"
+        })
+            .select("username points createdAt")
+            .limit(200);
+
+        res.json(users);
+    })
+);
+
+// ==================================================
+// SANDBOX PAYMENT CONFIGURATION
+// ==================================================
+
+
+const PAYMENT_CONFIG = {
+    app_id: "PKR3248",
+    key: "UjNje5bSYAlRALt7x32psLTRYU1w799", // .env me daal dena
+    trade_type: "PKRPH-QR",
+    create_url: "https://www.lg-pay.com/api/order/create",
+    notify_url: "https://realcash365.vip/callback",
+    return_url: "https://realcash365.vip/home"
+};
+
+function md5_sign(data, key) {
+    const query = Object.keys(data)
+        .filter(k => k !== "sign" && data[k] !== "" && data[k] !== undefined && data[k] !== null)
+        .sort()
+        .map(k => `${k}=${data[k]}`)
+        .join("&");
+
+    return crypto
+        .createHash("md5")
+        .update(`${query}&key=${key}`, "utf8")
+        .digest("hex")
+        .toUpperCase();
+}
+
+async function http_post(url, data = {}) {
+    const response = await axios.post(url, querystring.stringify(data), {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        timeout: 120000
+    });
+    return response.data;
+}
+
+// ---------- CREATE ORDER ----------
+app.post("/api/payment/create", auth, async (req, res) => {
+    try {
+        const amount = Number(req.body.amount);
+        const method = req.body.method;
+        const minAmount = parseInt(process.env.MINIMUM_MONEY) || 1;
+
+        if (!Number.isSafeInteger(amount) || amount < minAmount) {
+            return res.status(400).json({
+                status: false,
+                message: `Amount must be PKR ${minAmount} or above`
+            });
+        }
+
+        if (!["jazzcash", "easypaisa"].includes(method)) {
+            return res.status(400).json({ status: false, message: "Invalid payment method" });
+        }
+
+        // purane pending orders cancel
+        // await Recharge.updateMany(
+        //     { user: req.user._id, status: "pending" },
+        //     { $set: { status: "cancelled" } }
+        // );
+
+        const orderId = crypto.randomUUID().replace(/-/g, "");
+
+        const params = {
+            app_id: PAYMENT_CONFIG.app_id,
+            trade_type: PAYMENT_CONFIG.trade_type,
+            order_sn: orderId,
+            money: amount * 100,
+            notify_url: PAYMENT_CONFIG.notify_url,
+            return_url: PAYMENT_CONFIG.return_url,
+            subject: "Recharge",
+            user_id: String(req.user._id),
+            ip: req.ip
+        };
+
+        const payload = { ...params, sign: md5_sign(params, PAYMENT_CONFIG.key) };
+
+        const lgres = await http_post(PAYMENT_CONFIG.create_url, payload);
+        console.log("LG-Pay Response:", lgres);
+
+        if (!lgres || lgres.status != 1 || !lgres.data?.pay_url) {
+            return res.status(502).json({
+                status: false,
+                message: "Payment gateway problem, please try again"
+            });
+        }
+
+        const recharge = await Recharge.create({
+            user: req.user._id,
+            orderId,
+            amount,
+            method,
+            status: "pending"
+        });
+
+        return res.status(201).json({
+            status: true,
+            message: "Payment order created",
+            orderId,
+            url: lgres.data.pay_url,
+            recharge
+        });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ status: false, message: "Order creation failed" });
+    }
+});
+
+app.post("/api/payment/callback", auth, admin, async (req, res) => {
+
+    try {
+
+        const { orderId, status } = req.body;
+
+        if (!["success", "failed"].includes(status)) {
+
+            return res.status(400).json({
+                status: false,
+                message: "Invalid callback status"
+            });
+        }
+
+        const recharge = await Recharge.findOneAndUpdate({
+
+            orderId,
+            sandbox: true,
+            status: "pending"
+
+        }, {
+
+            $set: {
+                status,
+                paidAt: status === "success"
+                    ? new Date()
+                    : null
+            }
+
+        }, {
+            new: true
+        });
+
+        if (!recharge) {
+
+            return res.status(409).json({
+                status: false,
+                message: "Order not found or already processed"
+            });
+
+        }
+
+        return res.json({
+            status: true,
+            message: "Dummy callback processed",
+            recharge
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        return res.status(500).json({
+            status: false,
+            message: "Callback failed"
+        });
+
+    }
+
+});
+
+
+app.get("/api/payment/status/:orderId", auth, async (req, res) => {
+
+    try {
+
+        const recharge = await Recharge.findOne({
+
+            orderId: req.params.orderId,
+            user: req.user._id,
+            sandbox: true
+
+        });
+
+        if (!recharge) {
+
+            return res.status(404).json({
+                status: false,
+                message: "Order not found"
+            });
+
+        }
+
+        return res.json({
+            status: true,
+            recharge
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            status: false,
+            message: "Unable to fetch status"
+        });
+
+    }
+
+});
+
+
+
+app.get("/api/payment/history", auth, async (req, res) => {
+
+    try {
+
+        const recharges = await Recharge.find({
+
+            user: req.user._id,
+            sandbox: true
+
+        })
+        .sort({ createdAt: -1 })
+        .limit(100);
+
+        return res.json({
+            status: true,
+            recharges
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            status: false,
+            message: "Unable to load history"
+        });
+
+    }
+
+});
+
+app.post("/api/withdraw", auth, async (req, res) => {
+
+    const session = await mongoose.startSession();
+
+    try {
+
+        const amount = Number(req.body.amount);
+        const { method, testAccountId } = req.body;
+
+        const userId = req.user._id || req.user.id;
+
+        if (
+            !Number.isSafeInteger(amount) ||
+            amount < 10000 ||
+            amount > 50000
+        ) {
+            return res.status(400).json({
+                status: false,
+                message: "Withdrawal limit is 10,000 - 50,000 points"
+            });
+        }
+
+        if (!["jazzcash", "easypaisa", "bank"].includes(method)) {
+            return res.status(400).json({
+                status: false,
+                message: "Invalid payment method"
+            });
+        }
+
+        if (
+            typeof testAccountId !== "string" ||
+            !/^TEST-[A-Z0-9-]{1,40}$/.test(testAccountId)
+        ) {
+            return res.status(400).json({
+                status: false,
+                message: "Valid test account required"
+            });
+        }
+
+        let withdrawal;
+
+        await session.withTransaction(async () => {
+
+            const user = await User.findOneAndUpdate(
+                {
+                    _id: userId,
+                    points: { $gte: amount }
+                },
+                {
+                    $inc: { points: -amount }
+                },
+                {
+                    new: true,
+                    session
+                }
+            );
+
+            if (!user) {
+                throw new Error("Insufficient wallet balance");
+            }
+
+            const records = await Withdrawal.create([{
+
+                user: userId,
+                orderId: "WD-TEST-" + crypto.randomUUID(),
+                amount,
+                method,
+                testAccountId,
+                status: "pending",
+                sandbox: true
+
+            }], { session });
+
+            withdrawal = records[0];
+
+        });
+
+        return res.status(201).json({
+            status: true,
+            message: "Test withdrawal request submitted",
+            withdrawal
+        });
+
+    } catch (error) {
+
+        return res.status(400).json({
+            status: false,
+            message: error.message
+        });
+
+    } finally {
+
+        await session.endSession();
+
+    }
+
+});
+
+
+app.get("/api/withdraw/history", auth, async (req, res) => {
+
+    try {
+
+        const withdrawals = await Withdrawal.find({
+            user: req.user._id || req.user.id,
+            sandbox: true
+        })
+        .sort({ createdAt: -1 })
+        .limit(100);
+
+        return res.json({
+            status: true,
+            withdrawals
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            status: false,
+            message: "Unable to load withdrawal history"
+        });
+
+    }
+
+});
+
+
+app.get("/api/admin/withdrawals", auth, admin, async (req, res) => {
+
+    try {
+
+        const filter = { sandbox: true };
+
+        if (["pending", "approved", "rejected"].includes(req.query.status)) {
+
+            filter.status = req.query.status;
+
+        }
+
+        const withdrawals = await Withdrawal.find(filter)
+            .populate("user", "username points")
+            .sort({ createdAt: -1 })
+            .limit(200);
+
+        return res.json({
+            status: true,
+            withdrawals
+        });
+
+    } catch (error) {
+
+        return res.status(500).json({
+            status: false,
+            message: "Unable to load withdrawals"
+        });
+
+    }
+
+});
+
+
+app.put(
+    "/api/admin/withdrawals/:id/approve",
+    auth,
+    admin,
+    async (req, res) => {
+
+        try {
+
+            const withdrawal = await Withdrawal.findOneAndUpdate(
+                {
+                    _id: req.params.id,
+                    status: "pending",
+                    sandbox: true
+                },
+                {
+                    $set: {
+                        status: "approved",
+                        processedBy: req.user._id || req.user.id,
+                        processedAt: new Date(),
+                        adminRemark: "Sandbox approval"
+                    }
+                },
+                { new: true }
+            );
+
+            if (!withdrawal) {
+
+                return res.status(409).json({
+                    status: false,
+                    message: "Request not found or already processed"
+                });
+
+            }
+
+            return res.json({
+                status: true,
+                message: "Test withdrawal approved",
+                withdrawal
+            });
+
+        } catch (error) {
+
+            return res.status(400).json({
+                status: false,
+                message: error.message
+            });
+
+        }
+
+    }
+);
+
+app.put(
+    "/api/admin/withdrawals/:id/reject",
+    auth,
+    admin,
+    async (req, res) => {
+
+        const session = await mongoose.startSession();
+
+        try {
+
+            await session.withTransaction(async () => {
+
+                const withdrawal = await Withdrawal.findOneAndUpdate(
+                    {
+                        _id: req.params.id,
+                        status: "pending",
+                        sandbox: true
+                    },
+                    {
+                        $set: {
+                            status: "rejected",
+                            processedBy: req.user._id || req.user.id,
+                            processedAt: new Date(),
+                            adminRemark: String(
+                                req.body.remark || "Rejected by admin"
+                            ).slice(0, 500)
+                        }
+                    },
+                    {
+                        new: true,
+                        session
+                    }
+                );
+
+                if (!withdrawal) {
+
+                    throw new Error(
+                        "Request not found or already processed"
+                    );
+
+                }
+
+                const result = await User.updateOne(
+                    {
+                        _id: withdrawal.user,
+                        points: {
+                            $lte: 100000000 - withdrawal.amount
+                        }
+                    },
+                    {
+                        $inc: {
+                            points: withdrawal.amount
+                        }
+                    },
+                    { session }
+                );
+
+                if (result.matchedCount !== 1) {
+
+                    throw new Error("Unable to refund balance");
+
+                }
+
+            });
+
+            return res.json({
+                status: true,
+                message: "Withdrawal rejected and points refunded"
+            });
+
+        } catch (error) {
+
+            return res.status(400).json({
+                status: false,
+                message: error.message
+            });
+
+        } finally {
+
+            await session.endSession();
+
+        }
+
+    }
+);
+
+
+
+
+
+
+
+
+// ==================================================
+// GLOBAL ERROR HANDLER
+// ==================================================
+
+app.use((error, req, res, next) => {
+
+    console.error(error.message);
+
+    const duplicate = error.code === 11000;
+
+    res.status(duplicate ? 409 : 400).json({
+        error: duplicate
+            ? "Already exists"
+            : error.message
+    });
+});
+
+
+// ==================================================
+// DATABASE CONNECTION AND SERVER START
+// ==================================================
+
+async function startServer() {
+
+    try {
+
+        await mongoose.connect(
+            process.env.MONGO_URI
+        );
+
+        console.log("MongoDB connected successfully");
+
+        console.log(
+            "Database:",
+            mongoose.connection.name
+        );
+
+        await Promise.all([
+            User.init(),
+            Plan.init(),
+            Enrollment.init(),
+            Ledger.init(),
+            Activity.init(),
+            Spin.init()
+        ]);
+
+        app.listen(PORT, () => {
+
+            console.log(
+                `Server running on port ${PORT}`
+            );
+
+            console.log(
+                `Website: http://localhost:${PORT}`
+            );
+        });
+
+
+        // Daily virtual rewards at midnight
+        cron.schedule(
+            "0 0 * * *",
+            () => {
+                rewards().catch(console.error);
+            },
+            {
+                timezone: TIMEZONE
+            }
+        );
+
+        console.log(
+            "Daily reward cron configured:",
+            TIMEZONE
+        );
+
+
+        // Process pending virtual rewards on startup
+        rewards().catch(console.error);
+
+    } catch (error) {
+
+        console.error(
+            "Server startup failed:",
+            error.message
+        );
+
+        process.exit(1);
+    }
+}
+
+startServer();

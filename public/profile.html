@@ -1,0 +1,965 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Profile</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --red: #dc1744;
+    --gradient: linear-gradient(135deg,#f0445e,#b00832);
+    --text: #20283a;
+    --muted: #8490a5;
+}
+
+body {
+    background: #f3f5f9;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    font: inherit;
+}
+
+.app {
+    max-width: 600px;
+    min-height: 100vh;
+    margin: auto;
+    padding-bottom: 110px;
+}
+
+/* HEADER */
+
+.header {
+    background: var(--gradient);
+    padding: 24px 20px 65px;
+    color: white;
+    border-radius: 0 0 32px 32px;
+}
+
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.header-top h2 {
+    font-size: 22px;
+}
+
+.header-top a {
+    font-size: 20px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    margin-top: 30px;
+}
+
+.avatar {
+    width: 75px;
+    height: 75px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #ffffff25;
+    border: 3px solid #ffffff70;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px #00000020;
+}
+
+.profile-info {
+    min-width: 0;
+}
+
+.profile-info h2 {
+    font-size: 23px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.profile-info p {
+    color: #ffffffbb;
+    font-size: 13px;
+}
+
+.member {
+    display: inline-block;
+    background: #ffffff25;
+    border: 1px solid #ffffff40;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 11px;
+    margin-top: 10px;
+}
+
+/* WALLET */
+
+.wallet {
+    position: relative;
+    margin: -39px 16px 20px;
+    background: white;
+    border-radius: 23px;
+    padding: 22px 18px;
+    box-shadow: 0 8px 30px #26355012;
+}
+
+.wallet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wallet-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.balance {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--red);
+    overflow-wrap: anywhere;
+}
+
+.wallet-icon {
+    width: 55px;
+    height: 55px;
+    background: #fff0f3;
+    color: var(--red);
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+}
+
+.wallet-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.wallet-btn {
+    background: var(--gradient);
+    color: white;
+    border-radius: 13px;
+    padding: 15px 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px #d9184430;
+}
+
+.wallet-btn.secondary {
+    background: #fff0f3;
+    border: 1px solid #ffd3dc;
+    color: var(--red);
+    box-shadow: none;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin: 0 16px 23px;
+}
+
+.stat {
+    background: white;
+    border-radius: 17px;
+    padding: 18px 5px;
+    text-align: center;
+    box-shadow: 0 5px 18px #26355009;
+}
+
+.stat i {
+    color: var(--red);
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.stat h3 {
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.stat p {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* MENU */
+
+.section-title {
+    margin: 22px 20px 12px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.menu {
+    margin: 0 16px 20px;
+    background: white;
+    border-radius: 21px;
+    padding: 4px 15px;
+    box-shadow: 0 5px 20px #26355009;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #eef0f5;
+}
+
+.menu-item:last-child {
+    border-bottom: none;
+}
+
+.menu-icon {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.red {
+    background: #fff0f3;
+    color: #dc1744;
+}
+
+.blue {
+    background: #eaf1ff;
+    color: #3478ef;
+}
+
+.green {
+    background: #e6f8ef;
+    color: #19a36b;
+}
+
+.orange {
+    background: #fff3e4;
+    color: #e99420;
+}
+
+.purple {
+    background: #f1eaff;
+    color: #8954dc;
+}
+
+.menu-text {
+    flex: 1;
+}
+
+.menu-text h4 {
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.menu-text p {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.arrow {
+    color: #aab3c3;
+    font-size: 13px;
+}
+
+/* LOGOUT */
+
+.logout {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 25px 16px 15px;
+    padding: 16px;
+    border: 1px solid #ffc6d1;
+    background: #fff0f3;
+    color: var(--red);
+    border-radius: 15px;
+    font-weight: 800;
+    font-size: 15px;
+}
+
+.notice {
+    margin: 15px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+#msg {
+    margin: 15px 20px;
+    text-align: center;
+    color: var(--red);
+    font-size: 13px;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    align-items: center;
+    padding: 13px 5px calc(12px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 25px #0000000d;
+    border-radius: 22px 22px 0 0;
+    z-index: 100;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: #939eb0;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nav-item i {
+    font-size: 21px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-icon {
+    width: 51px;
+    height: 51px;
+    margin-top: -30px;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: white;
+    display: grid;
+    place-items: center;
+    border: 4px solid white;
+    box-shadow: 0 5px 18px #dc174440;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="header-top">
+
+            <a href="/dashboard.html">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+
+            <h2>My Profile</h2>
+
+            <i class="fa-solid fa-user-circle"></i>
+
+        </div>
+
+        <div class="profile">
+
+            <div class="avatar" id="avatar">
+
+                <i class="fa-solid fa-user"></i>
+
+            </div>
+
+            <div class="profile-info">
+
+                <h2 id="username">Loading...</h2>
+
+                <p>Welcome to your account</p>
+
+                <span class="member">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <span id="role">Member</span>
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- WALLET -->
+
+    <div class="wallet">
+
+        <div class="wallet-top">
+
+            <div>
+
+                <p class="wallet-label">
+                    Available Virtual Balance
+                </p>
+
+                <div class="balance">
+
+                    <span id="balance">—</span> PTS
+
+                </div>
+
+            </div>
+
+            <div class="wallet-icon">
+
+                <i class="fa-solid fa-wallet"></i>
+
+            </div>
+
+        </div>
+
+        <div class="wallet-actions">
+
+            <a href="/deposit.html" class="wallet-btn">
+
+                <i class="fa-solid fa-circle-plus"></i>
+
+                Deposit Points
+
+            </a>
+
+            <a href="/withdraw.html"
+               class="wallet-btn secondary">
+
+                <i class="fa-solid fa-arrow-up"></i>
+
+                Withdraw Points
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT STATISTICS -->
+
+    <div class="stats">
+
+        <div class="stat">
+
+            <i class="fa-solid fa-users"></i>
+
+            <h3 id="teamCount">—</h3>
+
+            <p>My Team</p>
+
+        </div>
+
+        <div class="stat">
+
+            <i class="fa-solid fa-box-open"></i>
+
+            <h3 id="planCount">—</h3>
+
+            <p>My Plans</p>
+
+        </div>
+
+        <div class="stat">
+
+            <i class="fa-solid fa-gift"></i>
+
+            <h3 id="totalReward">—</h3>
+
+            <p>Recent Rewards</p>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT MENU -->
+
+    <h3 class="section-title">My Account</h3>
+
+    <div class="menu">
+
+        <a href="/investment.html" class="menu-item">
+
+            <div class="menu-icon red">
+
+                <i class="fa-solid fa-box"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>My Plans</h4>
+
+                <p>View your enrolled plans</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/history.html" class="menu-item">
+
+            <div class="menu-icon blue">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Transaction History</h4>
+
+                <p>View your virtual points activity</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/team.html" class="menu-item">
+
+            <div class="menu-icon green">
+
+                <i class="fa-solid fa-users"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>My Team</h4>
+
+                <p>View your referred members</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/referral.html" class="menu-item">
+
+            <div class="menu-icon orange">
+
+                <i class="fa-solid fa-user-plus"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Invite Friends</h4>
+
+                <p>Share your referral link</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/spin.html" class="menu-item">
+
+            <div class="menu-icon purple">
+
+                <i class="fa-solid fa-gift"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Lucky Spin</h4>
+
+                <p>Daily virtual rewards</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+    </div>
+
+    <!-- WALLET MENU -->
+
+    <h3 class="section-title">Wallet & Activity</h3>
+
+    <div class="menu">
+
+        <a href="/deposit.html" class="menu-item">
+
+            <div class="menu-icon green">
+
+                <i class="fa-solid fa-arrow-down"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Deposit Points</h4>
+
+                <p>Add virtual points</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/withdraw.html" class="menu-item">
+
+            <div class="menu-icon orange">
+
+                <i class="fa-solid fa-arrow-up"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Withdraw Points</h4>
+
+                <p>Remove virtual points</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+        <a href="/history.html" class="menu-item">
+
+            <div class="menu-icon blue">
+
+                <i class="fa-solid fa-receipt"></i>
+
+            </div>
+
+            <div class="menu-text">
+
+                <h4>Wallet History</h4>
+
+                <p>Check account activity</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right arrow"></i>
+
+        </a>
+
+    </div>
+
+    <p id="msg" role="status"></p>
+
+    <button class="logout" onclick="logout()">
+
+        <i class="fa-solid fa-right-from-bracket"></i>
+
+        Logout Account
+
+    </button>
+
+    <p class="notice">
+
+        Independent virtual points demo.<br>
+        No cash value or real-money withdrawals.
+
+    </p>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item">
+
+            <i class="fa-solid fa-house"></i>
+
+            Home
+
+        </a>
+
+        <a href="/spin.html" class="nav-item">
+
+            <i class="fa-solid fa-dharmachakra"></i>
+
+            Spin
+
+        </a>
+
+        <a href="/investment.html" class="nav-item">
+
+            <div class="center-icon">
+
+                <i class="fa-solid fa-bolt"></i>
+
+            </div>
+
+            Plans
+
+        </a>
+
+        <a href="/team.html" class="nav-item">
+
+            <i class="fa-solid fa-users"></i>
+
+            Team
+
+        </a>
+
+        <a href="/profile.html" class="nav-item active">
+
+            <i class="fa-solid fa-user"></i>
+
+            Profile
+
+        </a>
+
+    </nav>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+// ==================================================
+// TOKEN CHECK
+// ==================================================
+
+const token =
+    localStorage.getItem("userToken") ||
+    localStorage.getItem("token");
+
+if (!token) {
+
+    location.replace("/login.html");
+
+}
+
+// ==================================================
+// COMMON API REQUEST
+// ==================================================
+
+async function request(url, options = {}) {
+
+    if (!token) {
+
+        throw new Error("Login required");
+
+    }
+
+    const response = await fetch(url, {
+
+        ...options,
+
+        headers: {
+
+            "Content-Type": "application/json",
+
+            Authorization: "Bearer " + token
+
+        }
+
+    });
+
+    if (response.status === 401) {
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("userToken");
+
+        location.replace("/login.html");
+
+        throw new Error("Session expired");
+
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            data.error ||
+            data.message ||
+            "Request failed"
+        );
+
+    }
+
+    return data;
+
+}
+
+// ==================================================
+// LOAD USER PROFILE
+// ==================================================
+
+async function loadProfile() {
+
+    try {
+
+        const user = await request("/api/me");
+
+        $("username").textContent =
+            user.username || "Member";
+
+        $("avatar").textContent =
+            (user.username || "U")
+            .charAt(0)
+            .toUpperCase();
+
+        $("role").textContent =
+            user.role === "admin"
+                ? "Administrator"
+                : "Member";
+
+        $("balance").textContent =
+            Number(user.points || 0)
+            .toLocaleString("en-PK");
+
+    } catch (error) {
+
+        $("msg").textContent = error.message;
+
+    }
+
+}
+
+// ==================================================
+// LOAD TEAM COUNT
+// ==================================================
+
+async function loadTeam() {
+
+    try {
+
+        const data = await request(
+            "/api/referrals/count"
+        );
+
+        $("teamCount").textContent =
+            Number(data.count || 0);
+
+    } catch (error) {
+
+        console.error("Team error:", error);
+
+    }
+
+}
+
+// ==================================================
+// LOAD PLANS AND REWARDS
+// ==================================================
+
+async function loadHistory() {
+
+    try {
+
+        const data = await request("/api/history");
+
+        const plans = Array.isArray(data.plans)
+            ? data.plans
+            : [];
+
+        const rewards = Array.isArray(data.rewards)
+            ? data.rewards
+            : [];
+
+        $("planCount").textContent = plans.length;
+
+        const totalReward = rewards.reduce(
+            (total, item) =>
+                total + Number(item.points || 0),
+            0
+        );
+
+        $("totalReward").textContent =
+            totalReward.toLocaleString("en-PK");
+
+    } catch (error) {
+
+        console.error("History error:", error);
+
+    }
+
+}
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    if (!confirm("Are you sure you want to logout?")) {
+
+        return;
+
+    }
+
+    localStorage.removeItem("token");
+    localStorage.removeItem("userToken");
+    localStorage.removeItem("username");
+    localStorage.removeItem("role");
+
+    location.replace("/login.html");
+
+}
+
+// ==================================================
+// INITIALIZE PROFILE
+// ==================================================
+
+if (token) {
+
+    loadProfile();
+    loadTeam();
+    loadHistory();
+
+}
+
+</script>
+
+</body>
+</html>

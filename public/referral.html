@@ -1,0 +1,1313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Invite Friends | Olpers Demo</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --red: #b60935;
+    --dark: #182132;
+    --muted: #929baa;
+    --gradient: linear-gradient(135deg, #f0445e, #ad0730);
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f3f5f9;
+    color: var(--dark);
+}
+
+main {
+    max-width: 600px;
+    margin: auto;
+    min-height: 100vh;
+    padding-bottom: 115px;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* HEADER */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--gradient);
+    color: white;
+    padding: 24px 20px 65px;
+    border-radius: 0 0 35px 35px;
+}
+
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff0d;
+    pointer-events: none;
+}
+
+.hero::before {
+    width: 250px;
+    height: 250px;
+    right: -80px;
+    top: -80px;
+}
+
+.hero::after {
+    width: 170px;
+    height: 170px;
+    left: -80px;
+    bottom: -70px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.topbar h1 {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.topbar a {
+    font-size: 22px;
+}
+
+.hero-content {
+    text-align: center;
+    padding: 25px 0 10px;
+    position: relative;
+    z-index: 2;
+}
+
+/* 3D GIFT ICON */
+
+.gift-icon {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto 22px;
+    border-radius: 32px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #ffffff40, #ffffff08);
+    border: 1px solid #ffffff40;
+    box-shadow:
+        0 15px 30px #70001c40,
+        inset 0 3px 5px #ffffff40;
+    transform: rotate(-8deg);
+    animation: floating 3s ease-in-out infinite;
+}
+
+.gift-icon i {
+    font-size: 62px;
+    color: #ffe3a2;
+    filter: drop-shadow(0 7px 3px #73001c60);
+}
+
+@keyframes floating {
+
+    0%, 100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+
+    50% {
+        transform: translateY(-9px) rotate(5deg);
+    }
+}
+
+.hero-content h2 {
+    font-size: 29px;
+    font-weight: 900;
+    margin-bottom: 9px;
+}
+
+.hero-content p {
+    color: #ffe0e8;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.content {
+    padding: 0 14px;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: -40px;
+    position: relative;
+    z-index: 5;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border: 1px solid #dfe4eb;
+    border-radius: 23px;
+    padding: 20px 10px;
+    text-align: center;
+    box-shadow: 0 10px 25px #18213210;
+}
+
+.stat-icon {
+    width: 43px;
+    height: 43px;
+    margin: 0 auto 10px;
+    border-radius: 14px;
+    background: #fff0f3;
+    color: var(--red);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 29px;
+    color: var(--red);
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.stat-card small {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+}
+
+/* SECTION HEADING */
+
+.heading {
+    margin: 25px 3px 14px;
+}
+
+.heading h2 {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+.heading p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* REFERRAL CARD */
+
+.card {
+    background: white;
+    border: 1px solid #dfe4eb;
+    border-radius: 24px;
+    padding: 20px 17px;
+    margin-bottom: 17px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.card-title i {
+    color: var(--red);
+}
+
+.label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+/* REFERRAL CODE */
+
+.code-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px;
+    background: #fff4f6;
+    border: 2px dashed #eab4c2;
+    border-radius: 17px;
+    margin-bottom: 22px;
+}
+
+.code-box strong {
+    font-size: 23px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.icon-copy {
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    border: none;
+    color: white;
+    background: var(--gradient);
+    font-size: 17px;
+    box-shadow: 0 5px 12px #b6093525;
+}
+
+/* REFERRAL LINK */
+
+.link-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5f6fa;
+    border: 1px solid #e1e5eb;
+    border-radius: 15px;
+    padding: 13px;
+    margin-bottom: 13px;
+}
+
+.link-box i {
+    color: var(--red);
+}
+
+.link-box input {
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #626d7d;
+    font-size: 13px;
+    width: 100%;
+    min-width: 0;
+}
+
+.copy-button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 15px;
+    background: var(--gradient);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 7px 17px #b6093530;
+}
+
+.copy-button i {
+    margin-right: 7px;
+}
+
+button:active {
+    transform: scale(.97);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* SOCIAL SHARING */
+
+.share-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.share-button {
+    background: #f7f8fb;
+    border: 1px solid #e8ebf0;
+    border-radius: 19px;
+    padding: 15px 5px;
+    text-align: center;
+    color: var(--dark);
+}
+
+.share-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+    border-radius: 17px;
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+}
+
+.whatsapp {
+    background: linear-gradient(145deg, #39df82, #149b50);
+    box-shadow: 0 6px 12px #25d36635;
+}
+
+.telegram {
+    background: linear-gradient(145deg, #48c7ff, #0088cc);
+    box-shadow: 0 6px 12px #0088cc35;
+}
+
+.share-more {
+    background: var(--gradient);
+    box-shadow: 0 6px 12px #b6093530;
+}
+
+.share-button span {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* HOW IT WORKS */
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.step:last-child {
+    border: none;
+    padding-bottom: 0;
+}
+
+.step-number {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: var(--gradient);
+    color: white;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 5px 12px #b6093520;
+}
+
+.step h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.step p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* TEAM BUTTON */
+
+.team-button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid #dfe4eb;
+    border-radius: 22px;
+    padding: 17px;
+    box-shadow: 0 9px 25px #1821320b;
+}
+
+.team-icon {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--gradient);
+    color: white;
+    font-size: 22px;
+}
+
+.team-text {
+    flex: 1;
+}
+
+.team-text h3 {
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.team-text p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.team-button > i {
+    color: var(--red);
+}
+
+/* TOAST MESSAGE */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 105px;
+    transform: translate(-50%, 20px);
+    background: #182132;
+    color: white;
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    visibility: hidden;
+    transition: .25s;
+    z-index: 999;
+    width: max-content;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 25px #00000025;
+}
+
+.toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+#msg {
+    color: var(--red);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+.note {
+    color: var(--muted);
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 22px 0;
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    border-top: 1px solid #e5e8ee;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 14px 5px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: 0 -5px 25px #18213210;
+    z-index: 100;
+}
+
+.nav-item {
+    color: #98a1af;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.nav-item i {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.nav-item.active {
+    color: var(--red);
+}
+
+.center-nav {
+    position: relative;
+    padding-top: 38px;
+}
+
+.center-nav i {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: white;
+    box-shadow: 0 6px 18px #b6093535;
+    font-size: 27px;
+}
+
+@media (max-width: 360px) {
+
+    .content {
+        padding: 0 9px;
+    }
+
+    .share-grid {
+        gap: 7px;
+    }
+
+    .share-button span {
+        font-size: 11px;
+    }
+
+    .code-box strong {
+        font-size: 19px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+</style>
+</head>
+
+<body data-page="referral" data-mode="user">
+
+<main>
+
+    <!-- HEADER -->
+
+    <div class="hero">
+
+        <div class="topbar">
+
+            <a href="/dashboard.html" aria-label="Back">
+
+                <i class="fa-solid fa-arrow-left"></i>
+
+            </a>
+
+            <h1>Invite Friends</h1>
+
+            <a href="/team.html" aria-label="My team">
+
+                <i class="fa-solid fa-user-group"></i>
+
+            </a>
+
+        </div>
+
+        <div class="hero-content">
+
+            <div class="gift-icon">
+
+                <i class="fa-solid fa-gift"></i>
+
+            </div>
+
+            <h2>Invite & Connect</h2>
+
+          \
+
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <!-- STATISTICS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+
+                    <i class="fa-solid fa-user-group"></i>
+
+                </div>
+
+                <strong id="refcount">—</strong>
+
+                <small>TOTAL INVITED</small>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+
+                    <i class="fa-solid fa-user-check"></i>
+
+                </div>
+
+                <strong id="directCount">—</strong>
+
+                <small>DIRECT MEMBERS</small>
+
+            </div>
+
+        </div>
+
+        <!-- REFERRAL SECTION -->
+
+        <div class="heading">
+
+            <h2>Your Referral</h2>
+
+            <p>Share your personal invitation link</p>
+
+        </div>
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-ticket"></i>
+
+                Referral Details
+
+            </div>
+
+            <label class="label">
+
+                YOUR REFERRAL CODE
+
+            </label>
+
+            <div class="code-box">
+
+                <strong id="usernameCode">
+
+                    Loading...
+
+                </strong>
+
+                <button class="icon-copy"
+                        id="copyCode"
+                        aria-label="Copy referral code"
+                        disabled>
+
+                    <i class="fa-regular fa-copy"></i>
+
+                </button>
+
+            </div>
+
+            <label class="label" for="refcode">
+
+                YOUR REFERRAL LINK
+
+            </label>
+
+            <div class="link-box">
+
+                <i class="fa-solid fa-link"></i>
+
+                <input
+                    id="refcode"
+                    type="text"
+                    readonly
+                    placeholder="Loading referral link..."
+                >
+
+            </div>
+
+            <button class="copy-button" id="copy" disabled>
+
+                <i class="fa-regular fa-copy"></i>
+
+                Copy Referral Link
+
+            </button>
+
+        </div>
+
+        <!-- SOCIAL SHARING -->
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-share-nodes"></i>
+
+                Share With Friends
+
+            </div>
+
+            <div class="share-grid">
+
+                <button class="share-button"
+                        id="whatsapp"
+                        disabled>
+
+                    <div class="share-icon whatsapp">
+
+                        <i class="fa-brands fa-whatsapp"></i>
+
+                    </div>
+
+                    <span>WhatsApp</span>
+
+                </button>
+
+                <button class="share-button"
+                        id="telegram"
+                        disabled>
+
+                    <div class="share-icon telegram">
+
+                        <i class="fa-brands fa-telegram"></i>
+
+                    </div>
+
+                    <span>Telegram</span>
+
+                </button>
+
+                <button class="share-button"
+                        id="shareMore"
+                        disabled>
+
+                    <div class="share-icon share-more">
+
+                        <i class="fa-solid fa-share-nodes"></i>
+
+                    </div>
+
+                    <span>More</span>
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- HOW IT WORKS -->
+
+        <div class="heading">
+
+            <h2>How It Works</h2>
+
+            <p>Invite friends in three simple steps</p>
+
+        </div>
+
+        <div class="card">
+
+            <div class="step">
+
+                <div class="step-number">1</div>
+
+                <div>
+
+                    <h3>Copy Your Link</h3>
+
+                    <p>
+
+                        Copy your unique personal referral link.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">2</div>
+
+                <div>
+
+                    <h3>Invite Your Friends</h3>
+
+                    <p>
+
+                        Share your invitation with friends who
+                        want to join the demo.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">3</div>
+
+                <div>
+
+                    <h3>Grow Your Team</h3>
+
+                    <p>
+
+                        Registered referrals will appear
+                        automatically in your team list.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MY TEAM -->
+
+        <a href="/team.html" class="team-button">
+
+            <div class="team-icon">
+
+                <i class="fa-solid fa-users"></i>
+
+            </div>
+
+            <div class="team-text">
+
+                <h3>View My Team</h3>
+
+                <p>Check your invited members</p>
+
+            </div>
+
+            <i class="fa-solid fa-chevron-right"></i>
+
+        </a>
+
+        <p id="msg" role="status"></p>
+
+      
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+
+    <nav class="bottom-nav">
+
+        <a href="/dashboard.html" class="nav-item">
+
+            <i class="fa-solid fa-house"></i>
+
+            Home
+
+        </a>
+
+        <a href="/spin.html" class="nav-item">
+
+            <i class="fa-solid fa-gift"></i>
+
+            Spin
+
+        </a>
+
+        <a href="/referral.html"
+           class="nav-item center-nav active"
+           aria-current="page">
+
+            <i class="fa-solid fa-user-plus"></i>
+
+            Invite
+
+        </a>
+
+        <a href="/team.html" class="nav-item">
+
+            <i class="fa-solid fa-user-group"></i>
+
+            Team
+
+        </a>
+
+        <a href="/profile.html" class="nav-item">
+
+            <i class="fa-solid fa-circle-user"></i>
+
+            Profile
+
+        </a>
+
+    </nav>
+
+</main>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+
+(() => {
+
+    const $ = id => document.getElementById(id);
+
+    let referralCode = "";
+    let referralLink = "";
+    let toastTimer;
+
+    // API REQUEST
+
+    async function request(url) {
+
+        const token =
+            localStorage.getItem("userToken") ||
+            localStorage.getItem("token");
+
+        if (!token) {
+
+            location.replace("/login.html");
+
+            throw new Error("Login required");
+
+        }
+
+        const response = await fetch(url, {
+
+            headers: {
+
+                Authorization: "Bearer " + token
+
+            }
+
+        });
+
+        if (response.status === 401) {
+
+            location.replace("/login.html");
+
+            throw new Error("Session expired");
+
+        }
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.error || "Unable to load data"
+            );
+
+        }
+
+        return data;
+
+    }
+
+    // TOAST NOTIFICATION
+
+    function toast(message) {
+
+        clearTimeout(toastTimer);
+
+        $("toast").textContent = message;
+
+        $("toast").classList.add("show");
+
+        toastTimer = setTimeout(() => {
+
+            $("toast").classList.remove("show");
+
+        }, 2500);
+
+    }
+
+    // COPY FUNCTION
+
+    async function copyText(text) {
+
+        if (!text) {
+
+            toast("Referral details are not ready.");
+
+            return;
+
+        }
+
+        try {
+
+            if (navigator.clipboard && window.isSecureContext) {
+
+                await navigator.clipboard.writeText(text);
+
+            } else {
+
+                const input = document.createElement("textarea");
+
+                input.value = text;
+
+                input.style.position = "fixed";
+
+                input.style.opacity = "0";
+
+                document.body.appendChild(input);
+
+                input.select();
+
+                const copied = document.execCommand("copy");
+
+                input.remove();
+
+                if (!copied) {
+
+                    throw new Error("Copy failed");
+
+                }
+
+            }
+
+            toast("Copied successfully!");
+
+        } catch (error) {
+
+            toast("Unable to copy. Please copy manually.");
+
+        }
+
+    }
+
+    // SHARE MESSAGE
+
+    function shareMessage() {
+
+        return `Join me ! Use my referral code: ${referralCode} to register and explore the investment experience.`;
+
+    }
+
+    // COPY REFERRAL CODE
+
+    $("copyCode").addEventListener("click", () => {
+
+        copyText(referralCode);
+
+    });
+
+    // COPY REFERRAL LINK
+
+    $("copy").addEventListener("click", () => {
+
+        copyText(referralLink);
+
+    });
+
+    // WHATSAPP SHARE
+
+    $("whatsapp").addEventListener("click", () => {
+
+        if (!referralLink) return;
+
+        const text = shareMessage() + "\n\n" + referralLink;
+
+        window.open(
+
+            "https://wa.me/?text=" +
+            encodeURIComponent(text),
+
+            "_blank",
+
+            "noopener,noreferrer"
+
+        );
+
+    });
+
+    // TELEGRAM SHARE
+
+    $("telegram").addEventListener("click", () => {
+
+        if (!referralLink) return;
+
+        const url =
+
+            "https://t.me/share/url?url=" +
+
+            encodeURIComponent(referralLink) +
+
+            "&text=" +
+
+            encodeURIComponent(shareMessage());
+
+        window.open(
+
+            url,
+
+            "_blank",
+
+            "noopener,noreferrer"
+
+        );
+
+    });
+
+    // NATIVE SHARE
+
+    $("shareMore").addEventListener("click", async () => {
+
+        if (!referralLink) return;
+
+        if (navigator.share) {
+
+            try {
+
+                await navigator.share({
+
+                    title: "Invite Friends",
+
+                    text: shareMessage(),
+
+                    url: referralLink
+
+                });
+
+            } catch (error) {
+
+                if (error.name !== "AbortError") {
+
+                    copyText(referralLink);
+
+                }
+
+            }
+
+        } else {
+
+            copyText(referralLink);
+
+        }
+
+    });
+
+    // LOAD REFERRAL DATA
+
+    async function load() {
+
+        const results = await Promise.allSettled([
+
+            request("/api/me"),
+
+            request("/api/referrals/count")
+
+        ]);
+
+        // USER REFERRAL CODE
+
+        if (results[0].status === "fulfilled") {
+
+            const user = results[0].value;
+
+            if (user.username) {
+
+                referralCode = String(user.username);
+
+                const url = new URL(
+
+                    "/register.html",
+
+                    window.location.origin
+
+                );
+
+                url.searchParams.set("ref", referralCode);
+
+                referralLink = url.toString();
+
+                $("usernameCode").textContent =
+                    referralCode;
+
+                $("refcode").value =
+                    referralLink;
+
+                [
+
+                    "copyCode",
+
+                    "copy",
+
+                    "whatsapp",
+
+                    "telegram",
+
+                    "shareMore"
+
+                ].forEach(id => {
+
+                    $(id).disabled = false;
+
+                });
+
+            } else {
+
+                $("usernameCode").textContent =
+                    "Unavailable";
+
+                $("msg").textContent =
+                    "Referral code not available.";
+
+            }
+
+        } else {
+
+            $("usernameCode").textContent =
+                "Unavailable";
+
+        }
+
+        // REFERRAL COUNT
+
+        if (results[1].status === "fulfilled") {
+
+            const count = Number(results[1].value.count || 0);
+
+            $("refcount").textContent = count;
+
+            $("directCount").textContent = count;
+
+        }
+
+        if (results.some(item => item.status === "rejected")) {
+
+            $("msg").textContent =
+                "Some referral data could not be loaded. Please refresh.";
+
+        }
+
+    }
+
+    load();
+
+})();
+
+</script>
+
+</body>
+</html>
