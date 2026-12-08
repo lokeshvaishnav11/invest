@@ -613,7 +613,7 @@ input {
         <p>Available Balance</p>
 
         <h1>
-            <span id="balance">—</span> PTS
+            <span id="balance">—</span> pkr
         </h1>
 
         <small>**** ****</small>
@@ -648,13 +648,13 @@ input {
 
         <div class="card amount-box">
 
-            <span>PTS</span>
+            <span>pkr</span>
 
             <input
                 type="number"
                 id="amount"
                 placeholder="Enter amount"
-                min="4000"
+                min="7000"
                 max="50000"
                 step="1"
                 required
@@ -681,7 +681,7 @@ input {
 
             <span>Withdrawal Amount</span>
 
-            <strong id="received">0 PTS</strong>
+            <strong id="received">0 pkr</strong>
 
         </div>
 
@@ -702,12 +702,12 @@ input {
 
         <p>
             Minimum withdrawal:
-            <strong>4,000 PTS</strong>
+            <strong>4,000 pkr</strong>
         </p>
 
         <p>
             Maximum withdrawal:
-            <strong>50,000 PTS</strong>
+            <strong>50,000 pkr</strong>
         </p>
 
         <p>
@@ -767,10 +767,10 @@ input {
         <h3>YOUR AVAILABLE BALANCE</h3>
 
         <div class="gold-price">
-            <span id="popupBalance">0</span> PTS
+            <span id="popupBalance">0</span> pkr
         </div>
 
-        <p>Minimum Withdrawal: 4,000 PTS</p>
+        <p>Minimum Withdrawal: 4,000 pkr</p>
 
         <button type="button"
                 class="gold-btn"
@@ -818,7 +818,7 @@ input {
   <div class="popup-header">
     <h2>Account Verification</h2>
     <p>Choose an option below to unlock withdrawal</p>
-    <div class="balance-pill">Available Balance: <span id="popupBalance">0</span> PTS</div>
+    <div class="balance-pill">Available Balance: <span id="popupBalance">0</span> pkr</div>
   </div>
 
   <!-- Option 1: eKYC Only -->
@@ -861,7 +861,7 @@ input {
 
 const $ = id => document.getElementById(id);
 
-const MIN_WITHDRAW = 4000;
+const MIN_WITHDRAW = 7000;
 const MAX_WITHDRAW = 50000;
 
 const token =
@@ -988,11 +988,11 @@ function validAccount() {
     const id =
         $("testAccountId")?.value.trim() || "";
 
-    if (!/^TEST-[A-Z0-9-]{1,40}$/.test(id)) {
+    // if (!/^TEST-[A-Z0-9-]{1,40}$/.test(id)) {
 
-        return false;
+    //     return false;
 
-    }
+    // }
 
     if (method === "bank") {
 
@@ -1038,7 +1038,7 @@ function updateAmount() {
 
                 ? amount : 0
 
-        ) + " PTS";
+        ) + " pkr";
 
     $("submitBtn").disabled =
 
@@ -1073,23 +1073,23 @@ function renderAccountFields() {
         (method === "bank" ? `
 
             <label for="holder">
-                Test Account Holder Name
+                 Account Holder Name
             </label>
 
             <input
                 id="holder"
-                placeholder="Example Test User"
+                placeholder="User"
                 maxlength="80"
                 required
             >
 
             <label for="bankName">
-                Test Bank Name
+                 Bank Name
             </label>
 
             <input
                 id="bankName"
-                placeholder="Example Test Bank"
+                placeholder="Bank"
                 maxlength="80"
                 required
             >
@@ -1097,19 +1097,19 @@ function renderAccountFields() {
         ` : "") + `
 
             <label for="testAccountId">
-                ${name} Test Account ID
+                ${name}  Account ID
             </label>
 
             <input
                 id="testAccountId"
-                placeholder="TEST-ACCOUNT-001"
+                placeholder="300xxxxxx.."
                 maxlength="45"
                 autocomplete="off"
                 required
             >
 
             <small>
-                Fictional test details only.
+                Fictional  details only.
             </small>
 
         `;
@@ -1200,7 +1200,7 @@ async function loadBalance() {
         format(balance);
 
     $("smallBalance").textContent =
-        format(balance) + " PTS";
+        format(balance) + " pkr";
 
     updateAmount();
 
@@ -1285,7 +1285,7 @@ async function loadHistory() {
             document.createElement("strong");
 
         amount.textContent =
-            format(item.amount) + " PTS";
+            format(item.amount) + " pkr";
 
         const status =
             document.createElement("strong");

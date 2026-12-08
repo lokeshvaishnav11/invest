@@ -861,8 +861,8 @@ const PAYMENT_CONFIG = {
     key: "UjNje5bSYAlRALt7x32psLTRYU1w799", // .env me daal dena
     trade_type: "PKRPH-QR",
     create_url: "https://www.lg-pay.com/api/order/create",
-    notify_url: "https://realcash365.vip/callback",
-    return_url: "https://realcash365.vip/home"
+    notify_url: "https://solars.vkmster.com/api/payment/callback",
+    return_url: "https://solars.vkmster.com"
 };
 
 function md5_sign(data, key) {
@@ -961,60 +961,155 @@ app.post("/api/payment/create", auth, async (req, res) => {
 
 app.post("/api/payment/callback", auth, admin, async (req, res) => {
 
+    const session = await mongoose.startSession();
+
     try {
 
         const { orderId, status } = req.body;
 
-        if (!["success", "failed"].includes(status)) {
-
+        if (
+            typeof orderId !== "string" ||
+            !orderId.startsWith("TEST-") ||
+            !["success", "failed"].includes(status)
+        ) {
             return res.status(400).json({
                 status: false,
-                message: "Invalid callback status"
+                message: "Invalid sandbox callback"
             });
         }
 
-        const recharge = await Recharge.findOneAndUpdate({
+        let result;
 
-            orderId,
-            sandbox: true,
-            status: "pending"
+        await session.withTransaction(async () => {
 
-        }, {
+            const recharge = await Recharge.findOne({
+                orderId,
+                sandbox: true
+            }).session(session);
 
-            $set: {
-                status,
-                paidAt: status === "success"
-                    ? new Date()
-                    : null
+            if (!recharge) {
+                throw new Error("Order not found");
             }
 
-        }, {
-            new: true
-        });
+            // Prevent duplicate credit
 
-        if (!recharge) {
+            if (recharge.status !== "pending") {
 
-            return res.status(409).json({
-                status: false,
-                message: "Order not found or already processed"
+                result = {
+                    duplicate: true,
+                    recharge
+                };
+
+                return;
+            }
+
+            // Failed payment
+
+            if (status === "failed") {
+
+                recharge.status = "failed";
+                recharge.paidAt = null;
+
+                await recharge.save({ session });
+
+                result = { recharge };
+
+                return;
+            }
+
+            // Validate sandbox amount
+
+            const amount = Number(recharge.amount);
+
+            if (
+                !Number.isSafeInteger(amount) ||
+                amount < 1 ||
+                amount > 10000
+            ) {
+                throw new Error("Invalid recharge amount");
+            }
+
+            // Credit virtual points
+
+            const user = await User.findOneAndUpdate(
+                {
+                    _id: recharge.user,
+                    points: {
+                        $lte: 100000000 - amount
+                    }
+                },
+                {
+                    $inc: {
+                        points: amount
+                    }
+                },
+                {
+                    new: true,
+                    session
+                }
+            );
+
+            if (!user) {
+                throw new Error(
+                    "User not found or points limit exceeded"
+                );
+            }
+
+            // Update recharge status
+
+            recharge.status = "success";
+            recharge.paidAt = new Date();
+
+            await recharge.save({ session });
+
+            // Pakistan date
+
+            const day = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Asia/Karachi",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).format(new Date());
+
+            // Save activity history
+
+            await Activity.create([{
+                user: recharge.user,
+                kind: "sandbox_recharge",
+                points: amount,
+                day
+            }], {
+                session
             });
 
-        }
+            result = {
+                recharge,
+                creditedPoints: amount,
+                balance: user.points
+            };
+
+        });
 
         return res.json({
             status: true,
-            message: "Dummy callback processed",
-            recharge
+            message: result.duplicate
+                ? "Order already processed"
+                : "Sandbox callback processed",
+            ...result
         });
 
     } catch (error) {
 
-        console.error(error);
+        console.error("Callback Error:", error);
 
         return res.status(500).json({
             status: false,
-            message: "Callback failed"
+            message: error.message
         });
+
+    } finally {
+
+        await session.endSession();
 
     }
 
