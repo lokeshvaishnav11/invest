@@ -857,8 +857,8 @@ app.get(
 
 
 const PAYMENT_CONFIG = {
-    app_id: "PKR3248",
-    key: "UjNje5bSYAlRALt7x32psLTRYU1w799", // .env me daal dena
+    app_id: "PKR3313",
+    key: "LfqJcpuHgw9sYMoCB0Ya5yhTiVfvkUAX", // .env me daal dena
     trade_type: "PKRPH-QR",
     create_url: "https://www.lg-pay.com/api/order/create",
     notify_url: "https://solars.vkmster.com/api/payment/callback",
@@ -1034,9 +1034,7 @@ app.post("/api/payment/callback", auth, admin, async (req, res) => {
             const user = await User.findOneAndUpdate(
                 {
                     _id: recharge.user,
-                    points: {
-                        $lte: 100000000 - amount
-                    }
+                   
                 },
                 {
                     $inc: {
