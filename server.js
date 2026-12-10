@@ -959,7 +959,7 @@ app.post("/api/payment/create", auth, async (req, res) => {
     }
 });
 
-app.post("/api/payment/callback", auth, admin, async (req, res) => {
+app.post("/api/payment/callback", async (req, res) => {
 
     const session = await mongoose.startSession();
 
