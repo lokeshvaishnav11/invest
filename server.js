@@ -967,16 +967,16 @@ app.post("/api/payment/callback", auth, admin, async (req, res) => {
 
         const { orderId, status } = req.body;
 
-        if (
-            typeof orderId !== "string" ||
-            !orderId.startsWith("TEST-") ||
-            !["success", "failed"].includes(status)
-        ) {
-            return res.status(400).json({
-                status: false,
-                message: "Invalid sandbox callback"
-            });
-        }
+        // if (
+        //     typeof orderId !== "string" ||
+        //     !orderId.startsWith("TEST-") ||
+        //     !["success", "failed"].includes(status)
+        // ) {
+        //     return res.status(400).json({
+        //         status: false,
+        //         message: "Invalid sandbox callback"
+        //     });
+        // }
 
         let result;
 
@@ -1021,13 +1021,13 @@ app.post("/api/payment/callback", auth, admin, async (req, res) => {
 
             const amount = Number(recharge.amount);
 
-            if (
-                !Number.isSafeInteger(amount) ||
-                amount < 1 ||
-                amount > 10000
-            ) {
-                throw new Error("Invalid recharge amount");
-            }
+            // if (
+            //     !Number.isSafeInteger(amount) ||
+            //     amount < 1 ||
+            //     amount > 10000
+            // ) {
+            //     throw new Error("Invalid recharge amount");
+            // }
 
             // Credit virtual points
 
