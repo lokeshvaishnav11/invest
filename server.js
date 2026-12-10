@@ -965,7 +965,7 @@ app.post("/api/payment/callback", auth, admin, async (req, res) => {
 
     try {
 
-        const { orderId, status } = req.body;
+        const { order_sn, status } = req.body;
 
         // if (
         //     typeof orderId !== "string" ||
@@ -983,7 +983,7 @@ app.post("/api/payment/callback", auth, admin, async (req, res) => {
         await session.withTransaction(async () => {
 
             const recharge = await Recharge.findOne({
-                orderId,
+                orderId: order_sn,
                 sandbox: true
             }).session(session);
 
