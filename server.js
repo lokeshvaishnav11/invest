@@ -40,6 +40,10 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 // ==================================================
 
 app.use(express.json({ limit: "20kb" }));
+app.use(express.urlencoded({
+    extended: false,
+    limit: "20kb"
+}));
 
 app.use(express.static("public"));
 
