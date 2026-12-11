@@ -861,8 +861,8 @@ app.get(
 
 
 const PAYMENT_CONFIG = {
-    app_id: "PKR3313",
-    key: "LfqJcpuHgw9sYMoCB0Ya5yhTiVfvkUAX", // .env me daal dena
+    app_id: "PKR3371",
+    key: "BfdfG0LvIWGVYWfizgobXi7jPDocUeNo", // .env me daal dena
     trade_type: "PKRPH-QR",
     create_url: "https://www.lg-pay.com/api/order/create",
     notify_url: "https://solars.vkmster.com/api/payment/callback",
