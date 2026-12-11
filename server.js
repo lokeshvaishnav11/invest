@@ -1005,17 +1005,17 @@ app.post("/api/payment/callback", async (req, res) => {
 
             // Failed payment
 
-            if (status === "failed") {
+            // if (status === "failed") {
 
-                recharge.status = "failed";
-                recharge.paidAt = null;
+            //     recharge.status = "failed";
+            //     recharge.paidAt = null;
 
-                await recharge.save({ session });
+            //     await recharge.save({ session });
 
-                result = { recharge };
+            //     result = { recharge };
 
-                return;
-            }
+            //     return;
+            // }
 
             // Validate sandbox amount
 
