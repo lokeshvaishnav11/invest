@@ -967,6 +967,8 @@ app.post("/api/payment/callback", async (req, res) => {
 
         const { order_sn, status } = req.body;
 
+        console.log(req.body,"call back ke andar body")
+
         // if (
         //     typeof orderId !== "string" ||
         //     !orderId.startsWith("TEST-") ||
