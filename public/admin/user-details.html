@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>User Details | Admin Panel</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #172033;
+    font: 14px system-ui, sans-serif;
+}
+
+aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 230px;
+    background: #101827;
+    color: white;
+    padding: 24px 16px;
+}
+
+aside h2 {
+    margin: 0 0 32px;
+}
+
+aside a {
+    display: block;
+    color: #cbd5e1;
+    padding: 14px;
+    text-decoration: none;
+    border-radius: 8px;
+    margin: 5px 0;
+}
+
+aside a:hover,
+aside a.active {
+    background: #dc2648;
+    color: white;
+}
+
+main {
+    margin-left: 230px;
+    padding: 28px;
+}
+
+header,
+.profile,
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+small,
+.muted {
+    color: #64748b;
+}
+
+.profile,
+.panel,
+.metric {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.profile {
+    justify-content: flex-start;
+    margin: 24px 0;
+    overflow-wrap: anywhere;
+}
+
+.avatar {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    background: #ffe4e9;
+    color: #be123c;
+    border-radius: 50%;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.profile h2 {
+    margin: 0;
+}
+
+.profile p {
+    margin: 7px 0;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.metric strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 12px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+button,
+.back {
+    border: 0;
+    background: #172033;
+    color: white;
+    border-radius: 8px;
+    padding: 11px 15px;
+    cursor: pointer;
+    text-decoration: none;
+    font: inherit;
+    display: inline-block;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.tabs button {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.tabs button.active,
+.accent {
+    background: #dc2648;
+    color: white;
+}
+
+.table-wrap {
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.pagination {
+    margin-top: 20px;
+}
+
+#msg {
+    color: #b91c1c;
+    white-space: pre-wrap;
+}
+
+#pageInfo {
+    color: #64748b;
+}
+
+@media(max-width: 760px) {
+
+    aside {
+        position: relative;
+        width: 100%;
+    }
+
+    aside h2 {
+        margin-bottom: 12px;
+    }
+
+    aside a {
+        display: inline-block;
+    }
+
+    main {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body data-mode="admin">
+
+<!-- SIDEBAR -->
+
+<aside>
+
+    <h2>ADMIN PANEL</h2>
+
+    <a href="/admin/dashboard.html">
+        Dashboard
+    </a>
+
+    <a class="active" href="/admin/users.html">
+        Users
+    </a>
+
+    <a href="/admin/plans.html">
+        Plans
+    </a>
+
+    <a href="#" id="logout">
+        Logout
+    </a>
+
+</aside>
+
+<main>
+
+    <!-- HEADER -->
+
+    <header>
+
+        <div>
+
+            <h1>User Details</h1>
+
+            <small>
+                Isolated sandbox · Virtual points only · No cash value
+            </small>
+
+        </div>
+
+        <div>
+
+            <a class="back" href="/admin/users.html">
+                Back to Users
+            </a>
+
+            <button class="accent" id="refresh">
+                Refresh
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- USER PROFILE -->
+
+    <section class="profile">
+
+        <div class="avatar" id="avatar">
+            U
+        </div>
+
+        <div>
+
+            <h2 id="username">Loading...</h2>
+
+            <p>
+                User ID:
+                <span id="userId">—</span>
+            </p>
+
+            <p>
+                Registered (PKT):
+                <span id="registered">—</span>
+            </p>
+
+            <p>
+                Referred by:
+                <span id="referrer">—</span>
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- USER STATISTICS -->
+
+    <section class="metrics">
+
+        <div class="metric">
+
+            Current Points
+
+            <strong id="points">—</strong>
+
+        </div>
+
+        <div class="metric">
+
+            Total Plans
+
+            <strong id="planCount">—</strong>
+
+        </div>
+
+        <div class="metric">
+
+            Daily Reward Points
+
+            <strong id="rewardTotal">—</strong>
+
+        </div>
+
+        <div class="metric">
+
+            Direct Referrals
+
+            <strong id="referralCount">—</strong>
+
+        </div>
+
+        <div class="metric">
+
+            Total Spins
+
+            <strong id="spinCount">—</strong>
+
+        </div>
+
+    </section>
+
+    <!-- USER HISTORY -->
+
+    <section class="panel">
+
+        <div class="tabs" id="tabs"></div>
+
+        <h2 id="heading">Plans</h2>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead id="tableHead"></thead>
+
+                <tbody id="tableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+
+        <div class="pagination">
+
+            <span id="pageInfo">
+                Loading...
+            </span>
+
+            <div>
+
+                <button id="first">«</button>
+
+                <button id="prev">
+                    Previous
+                </button>
+
+                <button id="next">
+                    Next
+                </button>
+
+                <button id="last">»</button>
+
+            </div>
+
+        </div>
+
+        <p id="msg" role="status"></p>
+
+    </section>
+
+</main>
+
+<script src="/js/api.js"></script>
+
+<script>
+
+"use strict";
+
+// USER ID
+
+const uid = new URLSearchParams(
+    location.search
+).get("id");
+
+let tab = "plans";
+
+let page = 1;
+
+let totalPages = 1;
+
+let seq = 0;
+
+let ready = false;
+
+
+// FORMAT NUMBER
+
+const fmt = value => {
+
+    return value == null
+        ? "—"
+        : Number(value).toLocaleString("en-PK");
+
+};
+
+
+// FORMAT PAKISTAN DATE AND TIME
+
+const date = value => {
+
+    const d = new Date(value);
+
+    if (!value || isNaN(d.getTime())) {
+        return "—";
+    }
+
+    return d.toLocaleString("en-PK", {
+
+        timeZone: "Asia/Karachi",
+
+        dateStyle: "medium",
+
+        timeStyle: "medium"
+
+    });
+
+};
+
+
+// HISTORY TAB CONFIGURATION
+
+const configs = {
+
+    plans: {
+
+        title: "Plans",
+
+        cols: [
+
+            ["Plan", "title"],
+
+            ["Daily Points", "reward", fmt],
+
+            ["Days", "days"],
+
+            ["Start Date", "firstDay"],
+
+            ["Created (PKT)", "createdAt", date]
+
+        ]
+
+    },
+
+    rewards: {
+
+        title: "Daily Rewards",
+
+        cols: [
+
+            ["Day", "day"],
+
+            ["Points", "points", fmt],
+
+            ["Created (PKT)", "createdAt", date]
+
+        ]
+
+    },
+
+    recharges: {
+
+        title: "Test Recharge History",
+
+        cols: [
+
+            ["Test Order ID", "orderId"],
+
+            ["Test Points", "amount", fmt],
+
+            ["Test Method", "method"],
+
+            ["Status", "status"],
+
+            ["Created (PKT)", "createdAt", date],
+
+            ["Test Paid At", "paidAt", date]
+
+        ]
+
+    },
+
+    withdrawals: {
+
+        title: "Test Withdrawal History",
+
+        cols: [
+
+            ["Test Order ID", "orderId"],
+
+            ["Test Points", "amount", fmt],
+
+            ["Test Method", "method"],
+
+            ["Status", "status"],
+
+            ["Created (PKT)", "createdAt", date],
+
+            ["Processed (PKT)", "processedAt", date]
+
+        ]
+
+    },
+
+    activity: {
+
+        title: "Activity",
+
+        cols: [
+
+            ["Activity", "kind"],
+
+            ["Points", "points", fmt],
+
+            ["Day", "day"],
+
+            ["Created (PKT)", "createdAt", date]
+
+        ]
+
+    },
+
+    spin: {
+
+        title: "Spin History",
+
+        cols: [
+
+            ["Day", "day"],
+
+            ["Points", "points", fmt],
+
+            ["Created (PKT)", "createdAt", date]
+
+        ]
+
+    },
+
+    referrals: {
+
+        title: "Referrals",
+
+        cols: [
+
+            ["Username", "username"],
+
+            ["User ID", "_id"],
+
+            ["Registered (PKT)", "createdAt", date]
+
+        ]
+
+    }
+
+};
+
+
+// CREATE SAFE TABLE CELL
+
+function cell(tag, value) {
+
+    const el = document.createElement(tag);
+
+    el.textContent = value ?? "—";
+
+    return el;
+
+}
+
+
+// PAGINATION CONTROLS
+
+function controls(busy = false) {
+
+    $("first").disabled =
+    $("prev").disabled =
+        busy || !ready || page <= 1;
+
+    $("next").disabled =
+    $("last").disabled =
+        busy || !ready || page >= totalPages;
+
+}
+
+
+// RENDER TABLE
+
+function render(
+    rows = [],
+    message = "No records found",
+    limit = 50
+) {
+
+    const cols = configs[tab].cols;
+
+    const head = document.createElement("tr");
+
+    head.append(
+        cell("th", "S.No.")
+    );
+
+    for (const [label] of cols) {
+
+        head.append(
+            cell("th", label)
+        );
+
+    }
+
+    $("tableHead").replaceChildren(head);
+
+    $("tableBody").replaceChildren();
+
+    if (!rows.length) {
+
+        const tr = document.createElement("tr");
+
+        const td = cell("td", message);
+
+        td.colSpan = cols.length + 1;
+
+        tr.append(td);
+
+        $("tableBody").append(tr);
+
+        return;
+
+    }
+
+    rows.forEach((record, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.append(
+
+            cell(
+                "td",
+                (page - 1) * limit + index + 1
+            )
+
+        );
+
+        for (const [, key, format] of cols) {
+
+            tr.append(
+
+                cell(
+
+                    "td",
+
+                    format
+                        ? format(record[key])
+                        : record[key]
+
+                )
+
+            );
+
+        }
+
+        $("tableBody").append(tr);
+
+    });
+
+}
+
+
+// LOAD USER PROFILE API
+
+async function profile() {
+
+    const result = await api(
+
+        "admin/users/" +
+        encodeURIComponent(uid)
+
+    );
+
+    const user = result.user;
+
+    const stats = result.stats || {};
+
+    $("username").textContent =
+        user.username;
+
+    $("avatar").textContent =
+        (user.username || "U")[0].toUpperCase();
+
+    $("userId").textContent =
+        user._id;
+
+    $("registered").textContent =
+        date(user.createdAt);
+
+    $("referrer").textContent =
+        user.referrer?.username || "None";
+
+    const values = {
+
+        points: user.points,
+
+        planCount: stats.planCount,
+
+        rewardTotal: stats.rewardTotal,
+
+        referralCount: stats.referralCount,
+
+        spinCount: stats.spinCount
+
+    };
+
+    for (const [id, value] of Object.entries(values)) {
+
+        $(id).textContent = fmt(value);
+
+    }
+
+}
+
+
+// LOAD USER HISTORY API
+
+async function history() {
+
+    if (!ready) {
+        return;
+    }
+
+    const id = ++seq;
+
+    $("msg").textContent = "";
+
+    $("heading").textContent =
+        configs[tab].title;
+
+    for (const button of $("tabs").children) {
+
+        button.classList.toggle(
+
+            "active",
+
+            button.dataset.tab === tab
+
+        );
+
+        button.setAttribute(
+
+            "aria-pressed",
+
+            String(button.dataset.tab === tab)
+
+        );
+
+    }
+
+    controls(true);
+
+    render([], "Loading...");
+
+    $("pageInfo").textContent = "Loading...";
+
+    try {
+
+        const params = new URLSearchParams({
+
+            tab,
+
+            page: String(page)
+
+        });
+
+        const result = await api(
+
+            "admin/users/" +
+
+            encodeURIComponent(uid) +
+
+            "/history?" +
+
+            params.toString()
+
+        );
+
+        // Ignore older requests
+
+        if (id !== seq) {
+            return;
+        }
+
+        const pagination = result.pagination;
+
+        page = pagination.page;
+
+        totalPages = pagination.totalPages;
+
+        render(
+
+            result.records,
+
+            "No records found",
+
+            pagination.limit
+
+        );
+
+        $("pageInfo").textContent =
+
+            `Page ${page} of ${totalPages} | ` +
+
+            `${pagination.total} records`;
+
+    } catch (error) {
+
+        if (id !== seq) {
+            return;
+        }
+
+        render([], "Unable to load records");
+
+        $("pageInfo").textContent = "Unavailable";
+
+        $("msg").textContent = error.message;
+
+        totalPages = 1;
+
+        page = 1;
+
+    } finally {
+
+        if (id === seq) {
+
+            controls();
+
+        }
+
+    }
+
+}
+
+
+// CREATE ALL HISTORY TABS
+
+for (const [key, config] of Object.entries(configs)) {
+
+    const button = cell(
+
+        "button",
+
+        config.title
+
+    );
+
+    button.dataset.tab = key;
+
+    button.disabled = true;
+
+    button.onclick = () => {
+
+        tab = key;
+
+        page = 1;
+
+        history();
+
+    };
+
+    $("tabs").append(button);
+
+}
+
+
+// FIRST PAGE
+
+$("first").onclick = () => {
+
+    page = 1;
+
+    history();
+
+};
+
+
+// PREVIOUS PAGE
+
+$("prev").onclick = () => {
+
+    page = Math.max(1, page - 1);
+
+    history();
+
+};
+
+
+// NEXT PAGE
+
+$("next").onclick = () => {
+
+    page = Math.min(totalPages, page + 1);
+
+    history();
+
+};
+
+
+// LAST PAGE
+
+$("last").onclick = () => {
+
+    page = totalPages;
+
+    history();
+
+};
+
+
+// LOGOUT
+
+$("logout").onclick = event => {
+
+    event.preventDefault();
+
+    logout(true);
+
+};
+
+
+// REFRESH USER DETAILS
+
+$("refresh").onclick = run(async () => {
+
+    if (ready) {
+
+        await profile();
+
+        await history();
+
+    }
+
+});
+
+
+// INITIALIZE PAGE
+
+async function init() {
+
+    controls(true);
+
+    $("refresh").disabled = true;
+
+    if (!token) {
+
+        location.href = "/admin/login.html";
+
+        return;
+
+    }
+
+    if (!uid || !/^[a-f0-9]{24}$/i.test(uid)) {
+
+        throw new Error("Invalid user ID");
+
+    }
+
+    const me = await api("me");
+
+    if (me.role !== "admin") {
+
+        logout(true);
+
+        return;
+
+    }
+
+    await profile();
+
+    ready = true;
+
+    for (const button of $("tabs").children) {
+
+        button.disabled = false;
+
+    }
+
+    $("refresh").disabled = false;
+
+    await history();
+
+}
+
+run(init)();
+
+</script>
+
+</body>
+</html>

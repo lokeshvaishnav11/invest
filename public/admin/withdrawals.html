@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Transaction Audit | Admin Panel</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #172033;
+    font: 14px system-ui, sans-serif;
+}
+
+aside {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 230px;
+    background: #101827;
+    color: white;
+    padding: 24px 16px;
+}
+
+aside a {
+    display: block;
+    padding: 14px;
+    margin: 5px 0;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+aside a:hover,
+aside a.active {
+    background: #dc2648;
+    color: white;
+}
+
+main {
+    margin-left: 230px;
+    padding: 28px;
+}
+
+.header,
+.filters,
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.card,
+.panel {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.card strong {
+    display: block;
+    font-size: 28px;
+    margin-top: 12px;
+}
+
+.filters {
+    margin-bottom: 20px;
+}
+
+button,
+select {
+    padding: 11px 15px;
+    border-radius: 8px;
+    font: inherit;
+}
+
+button {
+    border: 0;
+    background: #172033;
+    color: white;
+    cursor: pointer;
+}
+
+select {
+    background: white;
+    border: 1px solid #cbd5e1;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.refresh {
+    background: #dc2648;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #f8fafc;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #e2e8f0;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.success,
+.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.failed,
+.rejected,
+.cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.actions {
+    display: flex;
+    gap: 6px;
+}
+
+.actions button {
+    padding: 8px 14px;
+}
+
+.btn-accept {
+    background: #166534;
+}
+
+.btn-reject {
+    background: #991b1b;
+}
+
+.pagination {
+    margin-top: 24px;
+}
+
+small,
+#pageInfo {
+    color: #64748b;
+}
+
+#msg {
+    color: #dc2626;
+}
+
+@media(max-width: 768px) {
+
+    aside {
+        position: relative;
+        width: 100%;
+    }
+
+    aside a {
+        display: inline-block;
+    }
+
+    main {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body data-mode="admin">
+
+<aside>
+
+    <h2>ADMIN PANEL</h2>
+
+    <a href="/admin/dashboard.html">Dashboard</a>
+
+    <a href="/admin/users.html">Users</a>
+
+    <a href="/admin/plans.html">Plans</a>
+
+    <a id="depositNav" href="/admin/deposits.html">
+        Deposits
+    </a>
+
+    <a id="withdrawNav" href="/admin/withdrawals.html">
+        Withdrawals
+    </a>
+
+    <a href="#" onclick="logout(true);return false;">
+        Logout
+    </a>
+
+</aside>
+
+<main>
+
+    <div class="header">
+
+        <div>
+
+            <h1 id="heading">Transaction Audit</h1>
+
+            <small>
+                Payment reconciliation
+            </small>
+
+        </div>
+
+        <button class="refresh" id="refresh">
+            Refresh
+        </button>
+
+    </div>
+
+    <section class="cards">
+
+        <div class="card">
+            Matching Records
+            <strong id="total">—</strong>
+        </div>
+
+        <div class="card">
+            Current Page
+            <strong id="currentPage">—</strong>
+        </div>
+
+        <div class="card">
+            Total Pages
+            <strong id="totalPages">—</strong>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <div class="filters">
+
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="pending">Pending</option>
+            </select>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>S.No.</th>
+                        <th>Order ID</th>
+                        <th>Username</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Created At (PKT)</th>
+                        <th>Processed At (PKT)</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="rows"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pagination">
+
+            <span id="pageInfo">Loading...</span>
+
+            <div>
+
+                <button id="first">«</button>
+                <button id="prev">Previous</button>
+                <button id="next">Next</button>
+                <button id="last">»</button>
+
+            </div>
+
+        </div>
+
+        <p id="msg" role="status"></p>
+
+    </section>
+
+</main>
+
+<script src="/js/api.js"></script>
+
+<script>
+
+const type = location.pathname.includes("withdrawals")
+    ? "withdrawals"
+    : "deposits";
+
+const endpoint = `admin/audit/${type}`;
+
+let page = 1;
+let totalPages = 1;
+let loading = false;
+let ready = false;
+
+
+// PAGE CONFIGURATION
+
+$("heading").textContent =
+    type === "deposits"
+        ? "Deposit Audit"
+        : "Withdrawal Audit";
+
+$(type === "deposits"
+    ? "depositNav"
+    : "withdrawNav"
+).classList.add("active");
+
+const statuses = type === "deposits"
+    ? ["success", "failed", "cancelled"]
+    : ["approved", "rejected"];
+
+for (const status of statuses) {
+
+    const option = document.createElement("option");
+
+    option.value = status;
+
+    option.textContent =
+        status.charAt(0).toUpperCase() + status.slice(1);
+
+    $("statusFilter").append(option);
+
+}
+
+
+// FORMAT DATE
+
+function formatDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-PK", {
+
+        timeZone: "Asia/Karachi",
+
+        day: "2-digit",
+
+        month: "short",
+
+        year: "numeric",
+
+        hour: "2-digit",
+
+        minute: "2-digit",
+
+        second: "2-digit",
+
+        hour12: true
+
+    });
+
+}
+
+
+// CREATE TABLE CELL
+
+function cell(value) {
+
+    const td = document.createElement("td");
+
+    td.textContent = value ?? "—";
+
+    return td;
+
+}
+
+
+// PAGINATION BUTTONS
+
+function updateControls() {
+
+    $("first").disabled =
+    $("prev").disabled =
+        !ready || loading || page <= 1;
+
+    $("next").disabled =
+    $("last").disabled =
+        !ready || loading || page >= totalPages;
+
+    $("refresh").disabled = !ready || loading;
+
+    $("statusFilter").disabled = !ready || loading;
+
+}
+
+
+// TABLE MESSAGE
+
+function showMessage(message) {
+
+    $("rows").replaceChildren();
+
+    const tr = document.createElement("tr");
+
+    const td = cell(message);
+
+    td.colSpan = 9;
+
+    tr.append(td);
+
+    $("rows").append(tr);
+
+}
+
+
+// ACCEPT / REJECT
+
+async function reviewOrder(orderId, action, buttons) {
+
+    const label = action === "approve" ? "Accept" : "Reject";
+
+    if (!confirm(`${label} order ${orderId}?`)) return;
+
+    buttons.forEach(b => b.disabled = true);
+
+    $("msg").textContent = "";
+
+    try {
+
+        await api(`payament/${action}`, {
+
+            method: "POST",
+
+            headers: { "Content-Type": "application/json" },
+
+            body: JSON.stringify({ order_sn: orderId })
+
+        });
+
+        await loadTransactions();
+
+    } catch (error) {
+
+        $("msg").textContent = error.message;
+
+        buttons.forEach(b => b.disabled = false);
+
+    }
+
+}
+
+
+// ACTION CELL
+
+function actionCell(record, status) {
+
+    const td = document.createElement("td");
+
+    if (type === "deposits" && status === "pending") {
+
+        const wrap = document.createElement("div");
+
+        wrap.className = "actions";
+
+        const accept = document.createElement("button");
+        const reject = document.createElement("button");
+
+        accept.textContent = "Accept";
+        accept.className = "btn-accept";
+
+        reject.textContent = "Reject";
+        reject.className = "btn-reject";
+
+        const buttons = [accept, reject];
+
+        accept.onclick = () =>
+            reviewOrder(record.orderId, "approve", buttons);
+
+        reject.onclick = () =>
+            reviewOrder(record.orderId, "reject", buttons);
+
+        wrap.append(accept, reject);
+
+        td.append(wrap);
+
+    } else {
+
+        td.textContent =
+            status === "pending"
+                ? "Verification required"
+                : "Review provider records";
+
+    }
+
+    return td;
+
+}
+
+
+// RENDER RECORDS
+
+function render(records, limit) {
+
+    $("rows").replaceChildren();
+
+    if (!records.length) {
+
+        showMessage("No records found");
+
+        return;
+
+    }
+
+    records.forEach((record, index) => {
+
+        const tr = document.createElement("tr");
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        const status = String(record.status || "unknown");
+
+        badge.className = "status";
+
+        if ([
+            "pending",
+            "success",
+            "approved",
+            "failed",
+            "rejected",
+            "cancelled"
+        ].includes(status)) {
+
+            badge.classList.add(status);
+
+        }
+
+        badge.textContent = status.toUpperCase();
+
+        statusCell.append(badge);
+
+        tr.append(
+
+            cell((page - 1) * limit + index + 1),
+
+            cell(record.orderId),
+
+            cell(record.user?.username),
+
+            cell(
+                record.amount == null
+                    ? "—"
+                    : Number(record.amount)
+                        .toLocaleString("en-PK")
+            ),
+
+            cell(record.method),
+
+            statusCell,
+
+            cell(formatDate(record.createdAt)),
+
+            cell(formatDate(
+                type === "deposits"
+                    ? record.paidAt
+                    : record.processedAt
+            )),
+
+            actionCell(record, status)
+
+        );
+
+        $("rows").append(tr);
+
+    });
+
+}
+
+
+// FETCH API
+
+async function loadTransactions() {
+
+    if (!ready || loading) return;
+
+    loading = true;
+
+    updateControls();
+
+    $("msg").textContent = "";
+
+    showMessage("Loading...");
+
+    try {
+
+        const params = new URLSearchParams({
+
+            page: String(page),
+
+            status: $("statusFilter").value
+
+        });
+
+        const result = await api(
+
+            `${endpoint}?${params.toString()}`
+
+        );
+
+        const pagination = result.pagination;
+
+        page = pagination.page;
+
+        totalPages = pagination.totalPages;
+
+        $("total").textContent =
+            pagination.total.toLocaleString();
+
+        $("currentPage").textContent = page;
+
+        $("totalPages").textContent = totalPages;
+
+        $("pageInfo").textContent =
+            `Page ${page} of ${totalPages} | ` +
+            `${pagination.total} records`;
+
+        render(result.records, pagination.limit);
+
+    } catch (error) {
+
+        showMessage("Unable to load records");
+
+        $("msg").textContent = error.message;
+
+        $("pageInfo").textContent = "Unavailable";
+
+    } finally {
+
+        loading = false;
+
+        updateControls();
+
+    }
+
+}
+
+
+// FILTER
+
+$("statusFilter").onchange = async () => {
+
+    page = 1;
+
+    await loadTransactions();
+
+};
+
+
+// PAGINATION
+
+$("first").onclick = async () => {
+
+    page = 1;
+
+    await loadTransactions();
+
+};
+
+$("prev").onclick = async () => {
+
+    page = Math.max(1, page - 1);
+
+    await loadTransactions();
+
+};
+
+$("next").onclick = async () => {
+
+    page = Math.min(totalPages, page + 1);
+
+    await loadTransactions();
+
+};
+
+$("last").onclick = async () => {
+
+    page = totalPages;
+
+    await loadTransactions();
+
+};
+
+$("refresh").onclick = loadTransactions;
+
+
+// INITIALIZE
+
+async function init() {
+
+    updateControls();
+
+    if (!token) {
+
+        location.href = "/admin/login.html";
+
+        return;
+
+    }
+
+    const me = await api("me");
+
+    if (me.role !== "admin") {
+
+        logout(true);
+
+        return;
+
+    }
+
+    ready = true;
+
+    await loadTransactions();
+
+}
+
+run(init)();
+
+</script>
+
+</body>
+</html>

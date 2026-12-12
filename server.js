@@ -839,25 +839,441 @@ app.get(
 // 18. ADMIN USER LIST
 // ==================================================
 
+// app.get(
+//     "/api/admin/users",
+//     auth,
+//     admin,
+//     wrap(async (req, res) => {
+
+//         const users = await User.find({
+//             role: "user"
+//         })
+//             .select("username points createdAt")
+//             .limit(200);
+
+//         res.json(users);
+//     })
+// );
+
+// app.get("/api/admin/users", auth, admin, wrap(async (req, res) => {
+//     const users = await User.find({ role: "user" })
+//         .select("_id username points createdAt")
+//         .sort({ createdAt: -1 })
+//         .limit(1000)
+//         .lean();
+
+//     res.json(users);
+// }));
+
+app.get("/api/admin/users", auth, admin, wrap(async (req, res) => {
+    const limit = 50;
+
+    const requestedPage = Math.max(
+        1, parseInt(req.query.page, 10) || 1
+    );
+
+    const filter = { role: "user" };
+
+    const search = String(req.query.search || "")
+        .trim()
+        .slice(0, 80);
+
+    if (search) {
+        const escaped = search.replace(
+            /[.*+?^${}()|[\]\\]/g, "\\$&"
+        );
+
+        filter.$or = [
+            {
+                username: {
+                    $regex: escaped,
+                    $options: "i"
+                }
+            }
+        ];
+
+        if (/^[a-f0-9]{24}$/i.test(search)) {
+            filter.$or.push({ _id: search });
+        }
+    }
+
+    const total = await User.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.min(requestedPage, totalPages);
+
+    const users = await User.find(filter)
+        .select("_id username points createdAt")
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean();
+
+    res.json({
+        users,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages
+        }
+    });
+}));
+
+
 app.get(
-    "/api/admin/users",
+    "/api/admin/users/:id",
     auth,
     admin,
     wrap(async (req, res) => {
 
-        const users = await User.find({
+        const userId = req.params.id;
+
+        if (!mongoose.isValidObjectId(userId)) {
+            return res.status(400).json({
+                error: "Invalid user ID"
+            });
+        }
+
+        const user = await User.findOne({
+            _id: userId,
             role: "user"
         })
-            .select("username points createdAt")
-            .limit(200);
+        .select("_id username points createdAt referrer")
+        .populate("referrer", "username")
+        .lean();
 
-        res.json(users);
+        if (!user) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        const filter = {
+            user: user._id
+        };
+
+        const [
+            planCount,
+            rewards,
+            referralCount,
+            spinCount
+        ] = await Promise.all([
+
+            Enrollment.countDocuments(filter),
+
+            Ledger.aggregate([
+                {
+                    $match: filter
+                },
+                {
+                    $group: {
+                        _id: null,
+                        total: { $sum: "$points" }
+                    }
+                }
+            ]),
+
+            User.countDocuments({
+                referrer: user._id,
+                role: "user"
+            }),
+
+            Spin.countDocuments(filter)
+
+        ]);
+
+        res.json({
+            user,
+            stats: {
+                currentPoints: user.points,
+                planCount,
+                rewardTotal: rewards[0]?.total || 0,
+                referralCount,
+                spinCount
+            }
+        });
     })
 );
+
+
+app.get(
+    "/api/admin/users/:id/history",
+    auth,
+    admin,
+    wrap(async (req, res) => {
+
+        const userId = req.params.id;
+        const tab = String(req.query.tab || "plans");
+        const limit = 50;
+
+        if (!mongoose.isValidObjectId(userId)) {
+            return res.status(400).json({
+                error: "Invalid user ID"
+            });
+        }
+
+        const userExists = await User.exists({
+            _id: userId,
+            role: "user"
+        });
+
+        if (!userExists) {
+            return res.status(404).json({
+                error: "User not found"
+            });
+        }
+
+        const configs = {
+
+            plans: {
+                model: Enrollment,
+                filter: { user: userId },
+                fields: "title reward days firstDay createdAt"
+            },
+
+            rewards: {
+                model: Ledger,
+                filter: { user: userId },
+                fields: "enrollment day points createdAt"
+            },
+
+            activity: {
+                model: Activity,
+                filter: { user: userId },
+                fields: "kind points day createdAt"
+            },
+
+            spin: {
+                model: Spin,
+                filter: { user: userId },
+                fields: "day points createdAt"
+            },
+
+            referrals: {
+                model: User,
+                filter: {
+                    referrer: userId,
+                    role: "user"
+                },
+                fields: "username createdAt"
+            },
+
+            recharges: {
+                model: Recharge,
+                filter: {
+                    user: userId,
+                    sandbox: true,
+                    // orderId: /^TEST-/
+                },
+                fields: "orderId amount method status createdAt paidAt"
+            },
+
+            withdrawals: {
+                model: Withdrawal,
+                filter: {
+                    user: userId,
+                    sandbox: true,
+                    orderId: /^WD-TEST-/
+                },
+                fields: "orderId amount method status createdAt processedAt"
+            }
+
+        };
+
+        if (!Object.hasOwn(configs, tab)) {
+            return res.status(400).json({
+                error: "Invalid history tab"
+            });
+        }
+
+        const config = configs[tab];
+
+        const requestedPage = Math.max(
+            1,
+            parseInt(req.query.page, 10) || 1
+        );
+
+        const total = await config.model.countDocuments(
+            config.filter
+        );
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(total / limit)
+        );
+
+        const page = Math.min(
+            requestedPage,
+            totalPages
+        );
+
+        const records = await config.model
+            .find(config.filter)
+            .select(config.fields)
+            .sort({
+                createdAt: -1,
+                _id: -1
+            })
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+
+        res.json({
+            tab,
+            records,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages
+            }
+        });
+
+    })
+);
+
+
+// function auditReport(Model, fields) {
+//     return wrap(async (req, res) => {
+
+//         const limit = 50;
+//         const filter = {};
+
+//         const total = await Model.countDocuments(filter);
+
+//         const totalPages = Math.max(
+//             1, Math.ceil(total / limit)
+//         );
+
+//         const page = Math.min(
+//             totalPages,
+//             Math.max(1, parseInt(req.query.page, 10) || 1)
+//         );
+
+//         const records = await Model.find(filter)
+//             .select(fields)
+//             .sort({ createdAt: -1, _id: -1 })
+//             .skip((page - 1) * limit)
+//             .limit(limit)
+//             .lean();
+
+//         res.json({
+//             records,
+//             pagination: {
+//                 page,
+//                 limit,
+//                 total,
+//                 totalPages
+//             }
+//         });
+//     });
+// }
+
+// app.get(
+//     "/api/admin/audit/deposits",
+//     auth,
+//     admin,
+//     auditReport(
+//         Recharge,
+//         "orderId amount method status createdAt paidAt"
+//     )
+// );
+
+// app.get(
+//     "/api/admin/audit/withdrawals",
+//     auth,
+//     admin,
+//     auditReport(
+//         Withdrawal,
+//         "orderId amount method status createdAt processedAt"
+//     )
+// );
 
 // ==================================================
 // SANDBOX PAYMENT CONFIGURATION
 // ==================================================
+
+
+
+function auditReport(Model, fields) {
+    return wrap(async (req, res) => {
+
+        const limit = 50;
+        const filter = {};
+
+        const allowedStatuses = [
+            "pending",
+            "success",
+            "failed",
+            "cancelled",
+            "approved",
+            "rejected"
+        ];
+
+        const status = String(req.query.status || "");
+
+        if (allowedStatuses.includes(status)) {
+            filter.status = status;
+        }
+
+        const total = await Model.countDocuments(filter);
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(total / limit)
+        );
+
+        const page = Math.min(
+            totalPages,
+            Math.max(1, parseInt(req.query.page, 10) || 1)
+        );
+
+        const records = await Model.find(filter)
+            .select(fields)
+            .sort({ createdAt: -1, _id: -1 })
+            .populate("user", "username")   // NEW
+            .skip((page - 1) * limit)
+            .limit(limit)
+            .lean();
+
+        res.json({
+            records,
+            pagination: {
+                page,
+                limit,
+                total,
+                totalPages
+            }
+        });
+
+    });
+}
+
+
+// DEPOSIT AUDIT LIST
+
+app.get(
+    "/api/admin/audit/deposits",
+    auth,
+    admin,
+    auditReport(
+        Recharge,
+        "orderId amount method status createdAt paidAt"
+    )
+);
+
+
+// WITHDRAWAL AUDIT LIST
+
+app.get(
+    "/api/admin/audit/withdrawals",
+    auth,
+    admin,
+    auditReport(
+        Withdrawal,
+        "orderId amount method status createdAt processedAt"
+    )
+);
 
 
 const PAYMENT_CONFIG = {

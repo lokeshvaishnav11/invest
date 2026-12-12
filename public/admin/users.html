@@ -1,1 +1,553 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Users | Olpers Demo</title><link rel="stylesheet" href="/css/style.css"></head><body data-page="admin/users" data-mode="admin"><main><header>Users</header><section><small>Demo virtual points only • No cash value, payments or cash withdrawals.</small></section><section id="users"></section><section id="msg" role="status"></section><nav class="links"><a href="/admin/dashboard.html">Dashboard</a><a href="/admin/plans.html">Plans</a><a href="/admin/users.html">Users</a><a href="/admin/login.html" onclick="logout(true);return false">Logout</a></nav></main><script src="/js/api.js"></script><script src="/js/pages.js"></script></body></html>
+<!-- <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Users | Olpers Demo</title><link rel="stylesheet" href="/css/style.css"></head><body data-page="admin/users" data-mode="admin"><main><header>Users</header><section><small>Demo virtual points only • No cash value, payments or cash withdrawals.</small></section><section id="users"></section><section id="msg" role="status"></section><nav class="links"><a href="/admin/dashboard.html">Dashboard</a><a href="/admin/plans.html">Plans</a><a href="/admin/users.html">Users</a><a href="/admin/login.html" onclick="logout(true);return false">Logout</a></nav></main><script src="/js/api.js"></script><script src="/js/pages.js"></script></body></html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    font-family: Arial, sans-serif;
+    color: #172033;
+}
+
+.sidebar {
+    position: fixed;
+    width: 230px;
+    height: 100vh;
+    background: #101827;
+    padding: 25px 16px;
+    color: white;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #dc2648;
+    color: white;
+}
+
+main {
+    margin-left: 230px;
+    padding: 28px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px #00000008;
+}
+
+.card strong {
+    display: block;
+    font-size: 30px;
+    margin-top: 10px;
+}
+
+.panel {
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dbe2ea;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    font-size: 15px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th, td {
+    padding: 15px;
+    border-bottom: 1px solid #edf0f4;
+    text-align: left;
+}
+
+th {
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+td {
+    font-size: 14px;
+}
+
+tr:hover {
+    background: #f8fafc;
+}
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    background: #ffe4e9;
+    color: #be123c;
+    border-radius: 50%;
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+.points {
+    color: #059669;
+    font-weight: bold;
+}
+
+button {
+    background: #dc2648;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 22px;
+}
+
+.page-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-buttons button {
+    background: #172033;
+}
+
+#currentPage {
+    background: #dc2648;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+}
+
+#pageInfo, small {
+    color: #64748b;
+}
+
+#msg {
+    color: #dc2626;
+    padding: 12px 0;
+}
+
+@media(max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 10px;
+    }
+
+    main {
+        margin: 0;
+        padding: 15px;
+    }
+
+    .cards {
+        gap: 8px;
+    }
+
+    .card {
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .card strong {
+        font-size: 22px;
+    }
+
+    .pagination {
+        justify-content: center;
+    }
+}
+</style>
+</head>
+
+<body data-mode="admin">
+
+<aside class="sidebar">
+
+    <h2>ADMIN PANEL</h2>
+
+    <a href="/admin/dashboard.html">Dashboard</a>
+
+    <a class="active" href="/admin/users.html">
+        Users
+    </a>
+
+    <a href="/admin/plans.html">Plans</a>
+
+    <a href="#" onclick="logout(true);return false">
+        Logout
+    </a>
+
+</aside>
+
+<main>
+
+    <div class="header">
+        <div>
+            <h1>User Management</h1>
+            <small>Virtual points sandbox — No cash value</small>
+        </div>
+
+        <button id="refresh">Refresh</button>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            Matching Users
+            <strong id="totalUsers">0</strong>
+        </div>
+
+        <div class="card">
+            Current Page
+            <strong id="pageNumber">1</strong>
+        </div>
+
+        <div class="card">
+            Total Pages
+            <strong id="totalPages">1</strong>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <input
+            id="search"
+            placeholder="Search username or user ID..."
+        >
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Username</th>
+                        <th>User ID</th>
+                        <th>Points</th>
+                        <th>Registration Date & Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="users"></tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pagination">
+
+            <span id="pageInfo">Loading...</span>
+
+            <div class="page-buttons">
+
+                <button id="firstPage">«</button>
+                <button id="prevPage">Previous</button>
+
+                <span id="currentPage">1</span>
+
+                <button id="nextPage">Next</button>
+                <button id="lastPage">»</button>
+
+            </div>
+
+        </div>
+
+        <div id="msg" role="status"></div>
+
+    </div>
+
+</main>
+
+<script src="/js/api.js"></script>
+
+<script>
+
+let page = 1;
+let totalPages = 1;
+let searchTimer;
+let requestId = 0;
+
+const LIMIT = 50;
+
+function formatDate(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-PK", {
+        timeZone: "Asia/Karachi",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+    });
+}
+
+function createCell(value, className = "") {
+
+    const td = document.createElement("td");
+
+    td.textContent = value;
+
+    if (className) {
+        td.className = className;
+    }
+
+    return td;
+}
+
+function renderUsers(users) {
+
+    const tbody = $("users");
+
+    tbody.replaceChildren();
+
+    if (!users.length) {
+
+        const tr = document.createElement("tr");
+        const td = createCell("No users found");
+
+        td.colSpan = 6;
+
+        tr.append(td);
+        tbody.append(tr);
+
+        return;
+    }
+
+    users.forEach((u, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.append(
+            createCell((page - 1) * LIMIT + index + 1)
+        );
+
+        const name = document.createElement("td");
+        const avatar = document.createElement("span");
+
+        avatar.className = "avatar";
+
+        avatar.textContent = String(
+            u.username || "U"
+        ).charAt(0).toUpperCase();
+
+        name.append(avatar, u.username || "—");
+
+        tr.append(name);
+
+        tr.append(createCell(u._id));
+
+        tr.append(
+            createCell(
+                Number(u.points || 0).toLocaleString() + " PTS",
+                "points"
+            )
+        );
+
+        tr.append(
+            createCell(formatDate(u.createdAt))
+        );
+
+        const action = document.createElement("td");
+
+        const button = document.createElement("button");
+
+        button.textContent = "View Details";
+
+        button.onclick = () => {
+
+            location.href =
+                "/admin/user-details.html?id=" +
+                encodeURIComponent(u._id);
+        };
+
+        action.append(button);
+        tr.append(action);
+
+        tbody.append(tr);
+    });
+}
+
+async function loadUsers() {
+
+    const id = ++requestId;
+
+    $("msg").textContent = "";
+
+    const params = new URLSearchParams({
+        page: String(page),
+        search: $("search").value.trim()
+    });
+
+    const result = await api(
+        "admin/users?" + params.toString()
+    );
+
+    if (id !== requestId) return;
+
+    const p = result.pagination;
+
+    page = p.page;
+    totalPages = p.totalPages;
+
+    $("totalUsers").textContent =
+        p.total.toLocaleString();
+
+    $("pageNumber").textContent = page;
+
+    $("totalPages").textContent = totalPages;
+
+    $("currentPage").textContent = page;
+
+    const start = p.total
+        ? (page - 1) * LIMIT + 1
+        : 0;
+
+    const end = Math.min(page * LIMIT, p.total);
+
+    $("pageInfo").textContent =
+        `Showing ${start}–${end} of ${p.total} users`;
+
+    $("firstPage").disabled = page <= 1;
+    $("prevPage").disabled = page <= 1;
+
+    $("nextPage").disabled = page >= totalPages;
+    $("lastPage").disabled = page >= totalPages;
+
+    renderUsers(result.users);
+}
+
+$("firstPage").onclick = run(async () => {
+    page = 1;
+    await loadUsers();
+});
+
+$("prevPage").onclick = run(async () => {
+    if (page > 1) page--;
+    await loadUsers();
+});
+
+$("nextPage").onclick = run(async () => {
+    if (page < totalPages) page++;
+    await loadUsers();
+});
+
+$("lastPage").onclick = run(async () => {
+    page = totalPages;
+    await loadUsers();
+});
+
+$("refresh").onclick = run(loadUsers);
+
+$("search").addEventListener("input", () => {
+
+    clearTimeout(searchTimer);
+    requestId++;
+
+    searchTimer = setTimeout(run(async () => {
+        page = 1;
+        await loadUsers();
+    }), 350);
+});
+
+async function init() {
+
+    if (!token) {
+        location.href = "/admin/login.html";
+        return;
+    }
+
+    const me = await api("me");
+
+    if (me.role !== "admin") {
+        logout(true);
+        return;
+    }
+
+    await loadUsers();
+}
+
+run(init)();
+
+</script>
+
+</body>
+</html>
