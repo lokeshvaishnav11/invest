@@ -851,7 +851,7 @@ input {
 
 
 
-<script>
+<!-- <script>
 
     function redirectToDeposit(amount) {
       window.location.href = `https://solars.vkmster.com/deposit.html?amount=${amount}`;
@@ -1500,7 +1500,432 @@ if (!token) {
 
 })();
 
-</script>
+</script> -->
 
+
+<script>
+function redirectToDeposit(amount) {
+  window.location.href = `https://solars.vkmster.com/deposit.html?amount=${amount}`;
+}
+
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const MIN_WITHDRAW = 7000;
+  const MAX_WITHDRAW = 50000;
+
+  const token =
+    localStorage.getItem("userToken") ||
+    localStorage.getItem("token");
+
+  let method = "jazzcash";
+  let balance = 0;
+  let balanceLoaded = false;
+  let processing = false;
+  let popupLocked = false;
+
+  const upgradeDialog = $("upgrade");
+
+  function shouldLockPopup() {
+    return balanceLoaded && balance > MIN_WITHDRAW;
+  }
+
+  function forceOpenDialog() {
+    if (!upgradeDialog || !shouldLockPopup()) return;
+
+    if ($("popupBalance")) {
+      $("popupBalance").textContent = format(balance);
+    }
+
+    if (!upgradeDialog.open) {
+      upgradeDialog.showModal();
+    }
+
+    if (!popupLocked) {
+      history.pushState({ upgradeModal: true }, "", location.href);
+      popupLocked = true;
+    }
+  }
+
+  // =========================================
+  // AUTOMATIC POPUP FUNCTIONS
+  // =========================================
+
+  function showWithdrawalPopup() {
+    if (!shouldLockPopup()) return;
+    forceOpenDialog();
+  }
+
+  function closeWithdrawalPopup() {
+    // Agar balance limit cross hai toh close na ho
+    if (shouldLockPopup()) {
+      forceOpenDialog();
+      return;
+    }
+    popupLocked = false;
+    if (upgradeDialog && upgradeDialog.open) {
+      upgradeDialog.close();
+    }
+  }
+
+  if (upgradeDialog) {
+    // Back button / Esc se dialog close hone ko rokein
+    upgradeDialog.addEventListener("cancel", (event) => {
+      if (shouldLockPopup()) {
+        event.preventDefault();
+        forceOpenDialog();
+      }
+    });
+
+    // Agar kisi tarah close ho bhi jaaye toh turant reopen karein
+    upgradeDialog.addEventListener("close", () => {
+      if (shouldLockPopup()) {
+        setTimeout(forceOpenDialog, 0);
+      }
+    });
+  }
+
+  // Browser back button dabane par history state aur popup dono lock rakhein
+  window.addEventListener("popstate", () => {
+    if (shouldLockPopup()) {
+      history.pushState({ upgradeModal: true }, "", location.href);
+      popupLocked = true;
+      forceOpenDialog();
+    }
+  });
+
+  // Back-forward cache (bfcache) ya page return par popup wapas dikhayein
+  window.addEventListener("pageshow", () => {
+    if (shouldLockPopup()) {
+      popupLocked = false;
+      forceOpenDialog();
+    }
+  });
+
+  // =========================================
+  // HELPERS
+  // =========================================
+
+  function format(value) {
+    return Number(value || 0).toLocaleString("en-PK");
+  }
+
+  function message(text, success = false) {
+    $("msg").textContent = text;
+    $("msg").style.color = success ? "#15994d" : "#c51032";
+  }
+
+  // =========================================
+  // COMMON API
+  // =========================================
+
+  async function request(url, options = {}) {
+    if (!token) {
+      location.replace("/login.html");
+      throw new Error("Login required");
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      }
+    });
+
+    if (response.status === 401) {
+      location.replace("/login.html");
+      throw new Error("Session expired");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok || data.status === false) {
+      throw new Error(data.message || data.error || "Request failed");
+    }
+
+    return data;
+  }
+
+  // =========================================
+  // ACCOUNT VALIDATION
+  // =========================================
+
+  function validAccount() {
+    const id = $("testAccountId")?.value.trim() || "";
+
+    if (method === "bank") {
+      return Boolean($("holder")?.value.trim() && $("bankName")?.value.trim());
+    }
+
+    return true;
+  }
+
+  // =========================================
+  // AMOUNT VALIDATION
+  // =========================================
+
+  function updateAmount() {
+    const amount = Number($("amount").value);
+
+    const valid =
+      Number.isSafeInteger(amount) &&
+      amount >= MIN_WITHDRAW &&
+      amount <= MAX_WITHDRAW &&
+      amount <= balance;
+
+    $("received").textContent =
+      format(Number.isFinite(amount) && amount > 0 ? amount : 0) + " pkr";
+
+    $("submitBtn").disabled =
+      processing ||
+      !balanceLoaded ||
+      !valid ||
+      !validAccount();
+  }
+
+  // =========================================
+  // ACCOUNT FIELDS
+  // =========================================
+
+  function renderAccountFields() {
+    const name = {
+      jazzcash: "JazzCash",
+      easypaisa: "EasyPaisa",
+      bank: "Bank"
+    }[method];
+
+    $("accountFields").innerHTML =
+      (method === "bank" ? `
+        <label for="holder">Account Holder Name</label>
+        <input id="holder" placeholder="User" maxlength="80" required>
+        <label for="bankName">Bank Name</label>
+        <input id="bankName" placeholder="Bank" maxlength="80" required>
+      ` : "") + `
+        <label for="testAccountId">${name} Account ID</label>
+        <input id="testAccountId" placeholder="300xxxxxx.." maxlength="45" autocomplete="off" required>
+        <small>Fictional details only.</small>
+      `;
+
+    $("accountFields")
+      .querySelectorAll("input")
+      .forEach(input => {
+        input.oninput = () => {
+          if (input.id === "testAccountId") {
+            input.value = input.value.toUpperCase();
+          }
+          updateAmount();
+        };
+      });
+
+    updateAmount();
+  }
+
+  // =========================================
+  // PAYMENT METHODS
+  // =========================================
+
+  document.querySelectorAll(".method")
+    .forEach(button => {
+      button.onclick = () => {
+        if (processing) return;
+        method = button.dataset.method;
+
+        document.querySelectorAll(".method")
+          .forEach(item => {
+            item.classList.toggle("active", item === button);
+          });
+
+        message("");
+        renderAccountFields();
+      };
+    });
+
+  // =========================================
+  // LOAD BALANCE
+  // =========================================
+
+  async function loadBalance() {
+    balanceLoaded = false;
+    updateAmount();
+
+    const user = await request("/api/me");
+    balance = Number(user.points);
+
+    if (!Number.isSafeInteger(balance) || balance < 0) {
+      throw new Error("Invalid wallet balance");
+    }
+
+    balanceLoaded = true;
+
+    $("balance").textContent = format(balance);
+    $("smallBalance").textContent = format(balance) + " pkr";
+
+    updateAmount();
+
+    // AUTOMATIC INFORMATION POPUP
+    showWithdrawalPopup();
+  }
+
+  // =========================================
+  // AMOUNT INPUT
+  // =========================================
+
+  $("amount").oninput = () => {
+    message("");
+    updateAmount();
+  };
+
+  $("maxBtn").onclick = () => {
+    if (!balanceLoaded || processing) return;
+    $("amount").value = Math.min(balance, MAX_WITHDRAW);
+    updateAmount();
+
+    if (balance < MIN_WITHDRAW) {
+      message("Minimum withdrawal is 4,000 points");
+    }
+  };
+
+  // =========================================
+  // WITHDRAWAL HISTORY
+  // =========================================
+
+  async function loadHistory() {
+    const data = await request("/api/withdraw/history");
+    const history = $("history");
+    history.replaceChildren();
+
+    const withdrawals = Array.isArray(data.withdrawals) ? data.withdrawals : [];
+
+    if (!withdrawals.length) {
+      history.textContent = "No withdrawal requests.";
+      return;
+    }
+
+    withdrawals.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const amount = document.createElement("strong");
+      amount.textContent = format(item.amount) + " pkr";
+
+      const status = document.createElement("strong");
+      const state = ["pending", "approved", "rejected"].includes(item.status)
+        ? item.status
+        : "unknown";
+      status.className = state;
+      status.textContent = state.toUpperCase();
+
+      row.append(amount, status);
+
+      const details = document.createElement("small");
+      details.textContent =
+        String(item.method || "").toUpperCase() +
+        " • " +
+        new Date(item.createdAt).toLocaleString("en-PK", {
+          timeZone: "Asia/Karachi"
+        });
+
+      const order = document.createElement("small");
+      order.textContent = "Order ID: " + String(item.orderId || "");
+
+      div.append(row, details, order);
+      history.append(div);
+    });
+  }
+
+  // =========================================
+  // REFRESH
+  // =========================================
+
+  async function refresh() {
+    const results = await Promise.allSettled([
+      loadBalance(),
+      loadHistory()
+    ]);
+
+    if (results[0].status === "rejected") {
+      message(results[0].reason.message);
+    }
+
+    if (results[1].status === "rejected") {
+      $("history").textContent = "Unable to load withdrawal history.";
+    }
+  }
+
+  $("refresh").onclick = () => {
+    if (!processing) {
+      refresh();
+    }
+  };
+
+  // =========================================
+  // SUBMIT WITHDRAWAL
+  // =========================================
+
+  $("withdrawForm").onsubmit = async event => {
+    event.preventDefault();
+    if (processing || !balanceLoaded) return;
+
+    const amount = Number($("amount").value);
+
+    if (!Number.isSafeInteger(amount) || amount < MIN_WITHDRAW || amount > MAX_WITHDRAW) {
+      return message("Withdrawal limit is 4,000 - 50,000 points");
+    }
+
+    if (amount > balance) {
+      return message("Insufficient balance");
+    }
+
+    if (!validAccount()) {
+      return message("Invalid test account details");
+    }
+
+    if (!confirm("Submit withdrawal request for " + format(amount) + " virtual points?")) {
+      return;
+    }
+
+    processing = true;
+    updateAmount();
+    $("submitBtn").textContent = "Processing...";
+
+    try {
+      await request("/api/withdraw", {
+        method: "POST",
+        body: JSON.stringify({
+          amount,
+          method,
+          testAccountId: $("testAccountId").value.trim()
+        })
+      });
+
+      $("amount").value = "";
+      message("Request submitted. Waiting for admin approval.", true);
+      await refresh();
+    } catch (error) {
+      message(error.message);
+    } finally {
+      processing = false;
+      $("submitBtn").textContent = "Request Withdrawal";
+      updateAmount();
+    }
+  };
+
+  // =========================================
+  // INITIALIZE
+  // =========================================
+
+  renderAccountFields();
+
+  if (!token) {
+    location.replace("/login.html");
+  } else {
+    refresh();
+  }
+})();
+</script>
 </body>
 </html>
