@@ -137,7 +137,7 @@ const admin = (req, res, next) => {
 
 const loginLimit = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 30
+    limit: 30000
 });
 
 
