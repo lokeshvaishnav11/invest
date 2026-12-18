@@ -2,12 +2,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Lucky Draw | Olpers Demo</title>
 
 <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
 <style>
 
@@ -71,7 +75,6 @@ body[data-page="spin"] {
     font-size: 32px;
     font-weight: 900;
     margin-bottom: 15px;
-    letter-spacing: -.8px;
 }
 
 .subtitle {
@@ -94,6 +97,45 @@ body[data-page="spin"] {
 
 .content {
     padding: 12px;
+}
+
+/* SPIN COUNTERS */
+
+.spin-counters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.counter-card {
+    background: white;
+    border: 1px solid #e0e4ec;
+    border-radius: 16px;
+    padding: 15px 4px;
+    text-align: center;
+    box-shadow: 0 5px 12px #17203308;
+}
+
+.counter-card i {
+    display: block;
+    font-size: 22px;
+    color: var(--red);
+    margin-bottom: 10px;
+}
+
+.counter-card strong {
+    display: block;
+    color: var(--red);
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 7px;
+}
+
+.counter-card span {
+    font-size: 10px;
+    color: #8993a3;
+    font-weight: 800;
 }
 
 /* SPIN GAME */
@@ -121,7 +163,8 @@ body[data-page="spin"] {
 }
 
 .reward-cell {
-    min-height: 100px;
+    min-height: 105px;
+    min-width: 0;
     background: linear-gradient(145deg, #ffffff, #e9edf5);
     border: 2px solid white;
     border-radius: 18px;
@@ -140,18 +183,81 @@ body[data-page="spin"] {
 
 .reward-cell strong {
     color: #ad1238;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 900;
 }
 
-.blue { color: #3098d0; }
-.green { color: #2cc879; }
-.gold { color: #e8a11a; }
-.purple { color: #a65bc6; }
-.orange { color: #f28b25; }
-.teal { color: #16b9a6; }
+.reward-cell small {
+    font-size: 9px;
+    font-weight: 800;
+    color: #976200;
+}
+
+.blue {
+    color: #3098d0;
+}
+
+.green {
+    color: #2cc879;
+}
+
+.gold {
+    color: #e8a11a;
+}
+
+.purple {
+    color: #a65bc6;
+}
+
+.orange {
+    color: #f28b25;
+}
+
+.teal {
+    color: #16b9a6;
+}
+
+/* FIRST SPIN BONUS */
+
+.reward-cell.bonus {
+    background: linear-gradient(145deg, #fff9d8, #ffe6a1);
+    border-color: #edbd50;
+}
+
+/* JACKPOT */
+
+.reward-cell.jackpot {
+    background: linear-gradient(
+        145deg,
+        #fff8d0,
+        #ffdc63,
+        #efae22
+    );
+
+    border: 2px solid #e8aa22;
+
+    box-shadow:
+        inset 0 2px 5px #ffffff90,
+        0 5px 12px #e8aa2230;
+}
+
+.reward-cell.jackpot strong {
+    color: #8a4c00;
+    font-size: 17px;
+}
+
+.reward-cell.jackpot i {
+    color: #a86600;
+    font-size: 32px;
+}
+
+.reward-cell.ineligible {
+    opacity: .35;
+    box-shadow: none;
+}
 
 .reward-cell.highlight {
+    opacity: 1;
     background: linear-gradient(145deg, #fff6c9, #ffd55c);
     border-color: #efb52e;
     transform: scale(1.04);
@@ -159,6 +265,7 @@ body[data-page="spin"] {
 }
 
 .reward-cell.winner {
+    opacity: 1;
     background: linear-gradient(145deg, #fff0a8, #ffc82e);
     border-color: #f3b521;
     animation: winnerPulse .65s infinite alternate;
@@ -176,7 +283,7 @@ body[data-page="spin"] {
     border-radius: 18px;
     background: var(--gradient);
     color: white;
-    min-height: 100px;
+    min-height: 105px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -246,6 +353,23 @@ button:disabled {
     display: none;
 }
 
+#bonusNotice,
+.pack-info {
+    font-size: 12px;
+    color: #727c8d;
+    line-height: 1.6;
+    text-align: center;
+    margin-top: 12px;
+}
+
+.pack-info {
+    background: #fff9e7;
+    border: 1px solid #efdb9d;
+    border-radius: 12px;
+    padding: 10px;
+    color: #865c13;
+}
+
 /* TREASURE BOX */
 
 .treasure {
@@ -278,6 +402,7 @@ button:disabled {
     0%, 100% {
         transform: translateY(0);
     }
+
     50% {
         transform: translateY(-8px);
     }
@@ -360,6 +485,7 @@ button:disabled {
     font-size: 23px;
     font-weight: 900;
     margin-bottom: 12px;
+    overflow-wrap: anywhere;
 }
 
 .stat-card span {
@@ -474,6 +600,7 @@ button:disabled {
         transform: scale(.75);
         opacity: 0;
     }
+
     to {
         transform: scale(1);
         opacity: 1;
@@ -503,6 +630,11 @@ button:disabled {
     line-height: 1.6;
 }
 
+#popupRemaining {
+    margin-top: 12px;
+    font-weight: 800;
+}
+
 .close-popup {
     background: var(--gradient);
     color: white;
@@ -513,6 +645,44 @@ button:disabled {
     font-size: 16px;
     font-weight: 800;
     margin-top: 22px;
+    cursor: pointer;
+}
+
+/* GOLDEN REWARD POPUP */
+
+.popup-card.jackpot {
+    background: linear-gradient(
+        145deg,
+        #fffdf1,
+        #fff0ac,
+        #ffdf68
+    );
+
+    border: 3px solid #e9b126;
+
+    box-shadow:
+        0 0 35px #ffd13e70,
+        0 20px 60px #00000030;
+}
+
+.popup-card.jackpot h2 {
+    color: #956000;
+}
+
+.popup-card.jackpot .popup-amount {
+    color: #a76700;
+}
+
+.popup-card.jackpot p {
+    color: #795c20;
+}
+
+.popup-card.jackpot .close-popup {
+    background: linear-gradient(
+        180deg,
+        #eab334,
+        #a66a00
+    );
 }
 
 @media (max-width: 360px) {
@@ -523,7 +693,15 @@ button:disabled {
     }
 
     .reward-cell strong {
-        font-size: 16px;
+        font-size: 15px;
+    }
+
+    .reward-cell.jackpot strong {
+        font-size: 14px;
+    }
+
+    .counter-card strong {
+        font-size: 14px;
     }
 
     .lucky-header h1 {
@@ -545,6 +723,7 @@ button:disabled {
 }
 
 </style>
+
 </head>
 
 <body data-page="spin" data-mode="user">
@@ -568,19 +747,66 @@ button:disabled {
         <h1>Happy Lucky Draw</h1>
 
         <div class="subtitle">
+
             <i class="fa-solid fa-gift"></i>
-            Daily Free Spin
+
+            Daily & Extra Free Spins
+
         </div>
 
         <div class="notice">
+
             <i class="fa-solid fa-bullhorn"></i>
-            Enjoy one daily spin and collect real points.
-            <!-- No cash value or real-money prizes. -->
+
+            Enjoy one daily spin and receive 5 extra spins
+            with every virtual-points plan purchase.
+
+            First daily spin: 200, 250 or 300 points.
+
+            All rewards are non-redeemable real money.
+            real money.
+
         </div>
 
     </div>
 
     <div class="content">
+
+        <!-- SPIN COUNTERS -->
+
+        <div class="spin-counters">
+
+            <div class="counter-card">
+
+                <i class="fa-solid fa-calendar-day"></i>
+
+                <strong id="dailyStatus">—</strong>
+
+                <span>DAILY SPIN</span>
+
+            </div>
+
+            <div class="counter-card">
+
+                <i class="fa-solid fa-gift"></i>
+
+                <strong id="extraCount">—</strong>
+
+                <span>EXTRA SPINS</span>
+
+            </div>
+
+            <div class="counter-card">
+
+                <i class="fa-solid fa-arrows-rotate"></i>
+
+                <strong id="availableCount">—</strong>
+
+                <span>TOTAL SPINS LEFT</span>
+
+            </div>
+
+        </div>
 
         <!-- SPIN GAME -->
 
@@ -589,63 +815,124 @@ button:disabled {
             <div id="wheel">
 
                 <div class="reward-cell" data-prize="5">
+
                     <i class="fa-solid fa-coins blue"></i>
-                    <strong>5 pkr</strong>
+
+                    <strong>5 pts</strong>
+
+                    <small></small>
+
                 </div>
 
                 <div class="reward-cell" data-prize="10">
+
                     <i class="fa-solid fa-coins green"></i>
-                    <strong>10 pkr</strong>
+
+                    <strong>10 pts</strong>
+
+                    <small></small>
+
+                </div>
+
+                <div class="reward-cell bonus" data-prize="200">
+
+                    <i class="fa-solid fa-coins gold"></i>
+
+                    <strong>200 pts</strong>
+
+                    <small>FIRST SPIN</small>
+
                 </div>
 
                 <div class="reward-cell" data-prize="20">
-                    <i class="fa-solid fa-coins gold"></i>
-                    <strong>20 pkr</strong>
-                </div>
 
-                <div class="reward-cell" data-prize="50">
                     <i class="fa-solid fa-coins purple"></i>
-                    <strong>50 pkr</strong>
+
+                    <strong>20 pts</strong>
+
+                    <small></small>
+
                 </div>
 
-                <button class="spin-center" id="centerSpin">
+                <button
+                    class="spin-center"
+                    id="centerSpin"
+                    disabled
+                >
 
                     <i class="fa-solid fa-arrows-rotate"></i>
 
                     <strong>SPIN</strong>
 
-                    <small id="spinLeft">DAILY SPIN</small>
+                    <small id="spinLeft">LOADING</small>
 
                 </button>
 
-                <div class="reward-cell" data-prize="5">
+                <div class="reward-cell bonus" data-prize="250">
+
                     <i class="fa-solid fa-coins orange"></i>
-                    <strong>5 pkr</strong>
-                </div>
 
-                <div class="reward-cell" data-prize="10">
-                    <i class="fa-solid fa-coins teal"></i>
-                    <strong>10 pkr</strong>
-                </div>
+                    <strong>250 pts</strong>
 
-                <div class="reward-cell" data-prize="20">
-                    <i class="fa-solid fa-coins blue"></i>
-                    <strong>20 pkr</strong>
+                    <small>FIRST SPIN</small>
+
                 </div>
 
                 <div class="reward-cell" data-prize="50">
-                    <i class="fa-solid fa-coins green"></i>
-                    <strong>50 pkr</strong>
+
+                    <i class="fa-solid fa-coins teal"></i>
+
+                    <strong>50 pts</strong>
+
+                    <small></small>
+
+                </div>
+
+                <div class="reward-cell bonus" data-prize="300">
+
+                    <i class="fa-solid fa-coins gold"></i>
+
+                    <strong>300 pts</strong>
+
+                    <small>FIRST SPIN</small>
+
+                </div>
+
+                <div class="reward-cell jackpot" data-prize="13000">
+
+                    <i class="fa-solid fa-trophy gold"></i>
+
+                    <strong>13,000 pts</strong>
+
+                    <small>EXTRA ONLY</small>
+
                 </div>
 
             </div>
 
-            <button id="spin" class="start-button">
+            <p class="pack-info">
+
+                Each new 5-spin extra pack contains four rewards
+                of 5, 10 or 15 points and one reward of 13,000
+                real money, in random order.
+
+                Daily spins never award 13,000 points.
+
+            </p>
+
+            <button
+                id="spin"
+                class="start-button"
+                disabled
+            >
 
                 <i class="fa-solid fa-play"></i>
+
                 Start Game
 
             </button>
+
+            <p id="bonusNotice"></p>
 
             <p id="spinresult" role="status"></p>
 
@@ -659,7 +946,7 @@ button:disabled {
 
             <h2>🎁 Treasure Box</h2>
 
-            <p>Enter your real reward gift code</p>
+            <p>Enter your reward gift code</p>
 
             <div class="gift-box">🎁</div>
 
@@ -691,12 +978,15 @@ button:disabled {
             >
 
                 <i class="fa-solid fa-lock"></i>
+
                 Claim Now
 
             </button>
 
             <div class="treasure-status">
+
                 Gift code service coming soon.
+
             </div>
 
         </div>
@@ -723,9 +1013,9 @@ button:disabled {
 
             <div class="stat-card">
 
-                <strong>—</strong>
+                <strong id="totalSpins">—</strong>
 
-                <span>CODES USED</span>
+                <span>TOTAL SPINS USED</span>
 
             </div>
 
@@ -740,6 +1030,7 @@ button:disabled {
         <a href="/dashboard.html" class="nav-item">
 
             <i class="fa-solid fa-house"></i>
+
             Home
 
         </a>
@@ -747,6 +1038,7 @@ button:disabled {
         <a href="/spin.html" class="nav-item active">
 
             <i class="fa-solid fa-gift"></i>
+
             Spin
 
         </a>
@@ -766,6 +1058,7 @@ button:disabled {
         <a href="/team.html" class="nav-item">
 
             <i class="fa-solid fa-user-group"></i>
+
             Team
 
         </a>
@@ -773,6 +1066,7 @@ button:disabled {
         <a href="/profile.html" class="nav-item">
 
             <i class="fa-solid fa-circle-user"></i>
+
             Profile
 
         </a>
@@ -785,23 +1079,36 @@ button:disabled {
 
 <div class="reward-popup" id="rewardPopup">
 
-    <div class="popup-card">
+    <div
+        class="popup-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="popupTitle"
+    >
 
         <div class="popup-icon">🏆</div>
 
-        <h2>Congratulations!</h2>
+        <h2 id="popupTitle">Congratulations!</h2>
 
         <div class="popup-amount" id="popupAmount">
-            0 pkr
+
+            0 pts
+
         </div>
 
-        <p>
-            Your real reward has been added
-            to your points balance.
+        <p id="popupText">
+
+            Your reward has been added
+            to your real money balance.
+
         </p>
 
+        <p id="popupRemaining"></p>
+
         <button class="close-popup" id="closePopup">
+
             Awesome!
+
         </button>
 
     </div>
@@ -812,53 +1119,107 @@ button:disabled {
 
 (() => {
 
-    const spinButton = document.getElementById("spin");
-    const centerSpin = document.getElementById("centerSpin");
-    const spinLeft = document.getElementById("spinLeft");
-    const msg = document.getElementById("msg");
-    const result = document.getElementById("spinresult");
+    const $ = id => document.getElementById(id);
 
-    const popup = document.getElementById("rewardPopup");
+    const spinButton = $("spin");
+
+    const centerSpin = $("centerSpin");
+
+    const spinLeft = $("spinLeft");
+
+    const popup = $("rewardPopup");
+
+    const msg = $("msg");
+
+    const result = $("spinresult");
+
+    const bonusNotice = $("bonusNotice");
 
     const cells = Array.from(
         document.querySelectorAll(".reward-cell")
     );
 
-    // Clockwise animation order
     const order = [0, 1, 2, 4, 7, 6, 5, 3];
 
     let spinning = false;
-    let completed = false;
+
+    let loading = false;
+
+    let popupOpen = false;
+
+    let currentUserId = null;
+
+    let spinStatus = null;
+
+
+    // ==============================
+    // REWARD CONFIGURATION
+    // ==============================
+
+    const prizes = {
+
+        first: [200, 250, 300],
+
+        daily: [5, 10, 20, 50],
+
+        free: [5, 10, 15, 13000],
+
+        none: []
+
+    };
+
+
+    // ==============================
+    // AUTH TOKEN
+    // ==============================
 
     const getToken = () =>
+
         localStorage.getItem("userToken") ||
+
         localStorage.getItem("token");
 
-    // API helper
+
+    // ==============================
+    // API REQUEST
+    // ==============================
+
     async function request(url, options = {}) {
 
         const token = getToken();
 
         if (!token) {
+
             window.location.replace("/login.html");
+
             throw new Error("Login required");
+
         }
 
         const response = await fetch(url, {
 
             ...options,
 
+            cache: "no-store",
+
             headers: {
+
                 "Content-Type": "application/json",
+
                 "Authorization": "Bearer " + token,
+
                 ...options.headers
+
             }
 
         });
 
         if (response.status === 401) {
+
             window.location.replace("/login.html");
+
             throw new Error("Session expired");
+
         }
 
         const data = await response.json().catch(() => ({}));
@@ -866,235 +1227,1144 @@ button:disabled {
         if (!response.ok) {
 
             const error = new Error(
-                data.error || "Request failed"
+
+                data.error ||
+
+                data.message ||
+
+                "Request failed"
+
             );
 
             error.status = response.status;
 
             throw error;
+
         }
 
         return data;
+
     }
 
+
+    // ==============================
+    // FORMAT
+    // ==============================
+
     const format = value =>
+
         Number(value || 0).toLocaleString("en-PK");
 
+
     const sleep = ms =>
+
         new Promise(resolve => setTimeout(resolve, ms));
 
-    // Get current Pakistan date
+
+    // ==============================
+    // PAKISTAN DATE
+    // ==============================
+
     function pakistanDay() {
 
         const parts = new Intl.DateTimeFormat("en-CA", {
+
             timeZone: "Asia/Karachi",
+
             year: "numeric",
+
             month: "2-digit",
+
             day: "2-digit"
+
         }).formatToParts(new Date());
 
         const date = Object.fromEntries(
+
             parts.map(part => [part.type, part.value])
+
         );
 
         return `${date.year}-${date.month}-${date.day}`;
+
     }
 
-    // Disable spin after successful reward
-    function markCompleted() {
 
-        completed = true;
+    // ==============================
+    // CURRENT SPIN TYPE
+    // ==============================
 
-        spinButton.disabled = true;
-        centerSpin.disabled = true;
+    function getSpinMode() {
 
-        spinLeft.textContent = "COMPLETED";
+        if (!spinStatus) {
+
+            return "none";
+
+        }
+
+        // Daily spin always used first
+
+        if (!spinStatus.dailySpinUsed) {
+
+            return spinStatus.isFirstSpin
+
+                ? "first"
+
+                : "daily";
+
+        }
+
+        // Extra spins after daily spin
+
+        if (spinStatus.freeSpins > 0) {
+
+            return "free";
+
+        }
+
+        return "none";
+
+    }
+
+
+    // ==============================
+    // LOCAL STORAGE
+    // ==============================
+
+    function saveSpin(data) {
+
+        const userId = data.userId || currentUserId;
+
+        if (!userId) return;
+
+        try {
+
+            localStorage.setItem(
+
+                `firstSpinCompleted_${userId}`,
+
+                "true"
+
+            );
+
+            localStorage.setItem(
+
+                `lastSpin_${userId}`,
+
+                JSON.stringify({
+
+                    day: data.day || pakistanDay(),
+
+                    points: Number(data.points),
+
+                    spinType: data.spinType,
+
+                    isFirstSpin: Boolean(data.isFirstSpin),
+
+                    isJackpot: Boolean(data.isJackpot),
+
+                    freeSpins: Number(data.freeSpins),
+
+                    availableSpins: Number(data.availableSpins)
+
+                })
+
+            );
+
+        } catch (error) {
+
+            console.warn("Local storage error:", error);
+
+        }
+
+    }
+
+
+    // ==============================
+    // UPDATE REWARD BOXES
+    // ==============================
+
+    function updateRewardBoard(mode) {
+
+        let values;
+
+        if (mode === "free") {
+
+            // Extra spin reward boxes
+
+            values = [
+
+                5,
+
+                10,
+
+                15,
+
+                10,
+
+                5,
+
+                15,
+
+                10,
+
+                13000
+
+            ];
+
+        } else {
+
+            // First and daily spin boxes
+
+            values = [
+
+                5,
+
+                10,
+
+                200,
+
+                20,
+
+                250,
+
+                50,
+
+                300,
+
+                13000
+
+            ];
+
+        }
+
+        const eligiblePrizes = prizes[mode] || [];
+
+        cells.forEach((cell, index) => {
+
+            const points = values[index];
+
+            const isJackpot = points === 13000;
+
+            const isBonus = [200, 250, 300].includes(points);
+
+            const eligible = eligiblePrizes.includes(points);
+
+            cell.dataset.prize = points;
+
+            cell.querySelector("strong").textContent =
+
+                format(points) + " pts";
+
+            cell.classList.toggle(
+
+                "jackpot",
+
+                isJackpot
+
+            );
+
+            cell.classList.toggle(
+
+                "bonus",
+
+                isBonus
+
+            );
+
+            cell.classList.toggle(
+
+                "ineligible",
+
+                !eligible
+
+            );
+
+            const icon = cell.querySelector("i");
+
+            if (isJackpot) {
+
+                icon.className =
+
+                    "fa-solid fa-trophy gold";
+
+            } else {
+
+                const colors = [
+
+                    "blue",
+
+                    "green",
+
+                    "gold",
+
+                    "purple",
+
+                    "orange",
+
+                    "teal",
+
+                    "gold",
+
+                    "green"
+
+                ];
+
+                icon.className =
+
+                    "fa-solid fa-coins " + colors[index];
+
+            }
+
+            const label = cell.querySelector("small");
+
+            if (isJackpot) {
+
+                label.textContent = "EXTRA ONLY";
+
+            } else if (isBonus) {
+
+                label.textContent = eligible
+
+                    ? "FIRST SPIN"
+
+                    : "FIRST BONUS";
+
+            } else {
+
+                label.textContent = "";
+
+            }
+
+        });
+
+    }
+
+
+    // ==============================
+    // UPDATE COUNTERS
+    // ==============================
+
+    function updateCounters() {
+
+        if (!spinStatus) {
+
+            $("dailyStatus").textContent = "—";
+
+            $("extraCount").textContent = "—";
+
+            $("availableCount").textContent = "—";
+
+            return;
+
+        }
+
+        $("dailyStatus").textContent =
+
+            spinStatus.dailySpinUsed
+
+                ? "Completed"
+
+                : "Available";
+
+        $("extraCount").textContent =
+
+            format(spinStatus.freeSpins);
+
+        $("availableCount").textContent =
+
+            format(spinStatus.availableSpins);
+
+        $("popupRemaining").textContent =
+
+            `Remaining spins: ${spinStatus.availableSpins}`;
+
+    }
+
+
+    // ==============================
+    // UPDATE SPIN BUTTON
+    // ==============================
+
+    function updateSpinButton() {
+
+        const disabled =
+
+            spinning ||
+
+            loading ||
+
+            popupOpen ||
+
+            !spinStatus ||
+
+            !spinStatus.canSpin;
+
+        spinButton.disabled = disabled;
+
+        centerSpin.disabled = disabled;
+
+        if (spinning) {
+
+            spinLeft.textContent = "SPINNING";
+
+            spinButton.innerHTML = `
+
+                <i class="fa-solid fa-spinner fa-spin"></i>
+
+                Spinning...
+
+            `;
+
+            return;
+
+        }
+
+        if (loading) {
+
+            spinLeft.textContent = "CHECKING";
+
+            spinButton.innerHTML = `
+
+                <i class="fa-solid fa-spinner fa-spin"></i>
+
+                Checking Spins...
+
+            `;
+
+            return;
+
+        }
+
+        if (!spinStatus) {
+
+            spinLeft.textContent = "UNAVAILABLE";
+
+            spinButton.textContent = "Spin Unavailable";
+
+            return;
+
+        }
+
+        if (!spinStatus.canSpin) {
+
+            spinLeft.textContent = "COMPLETED";
+
+            spinButton.innerHTML = `
+
+                <i class="fa-solid fa-check-circle"></i>
+
+                Come Back Tomorrow
+
+            `;
+
+            return;
+
+        }
+
+        spinLeft.textContent =
+
+            `${spinStatus.availableSpins} SPINS LEFT`;
 
         spinButton.innerHTML = `
-            <i class="fa-solid fa-check-circle"></i>
-            Come Back Tomorrow
+
+            <i class="fa-solid fa-play"></i>
+
+            Start Game (${spinStatus.availableSpins})
+
         `;
+
     }
 
-    // Load current balance
+
+    // ==============================
+    // UPDATE USER INTERFACE
+    // ==============================
+
+    function render() {
+
+        updateCounters();
+
+        updateSpinButton();
+
+        const mode = getSpinMode();
+
+        if (!spinning && !popupOpen) {
+
+            updateRewardBoard(mode);
+
+        }
+
+        if (mode === "first") {
+
+            bonusNotice.textContent =
+
+                "Your first daily spin awards 200, 250 or 300 real money.";
+
+        } else if (mode === "daily") {
+
+            bonusNotice.textContent =
+
+                "Daily spin rewards: 5, 10, 20 or 50 points.";
+
+        } else if (mode === "free") {
+
+            bonusNotice.textContent =
+
+                "Extra spin rewards: 5, 10, 15 or 13,000 real money.";
+
+        } else {
+
+            bonusNotice.textContent = spinStatus
+
+                ? "No spins remaining. Your daily spin resets at midnight Pakistan time."
+
+                : "Checking your available spins.";
+
+        }
+
+    }
+
+
+    // ==============================
+    // APPLY BACKEND SPIN STATUS
+    // ==============================
+
+    function applyStatus(data) {
+
+        if (
+
+            !Number.isSafeInteger(data.freeSpins) ||
+
+            data.freeSpins < 0 ||
+
+            !Number.isSafeInteger(data.availableSpins) ||
+
+            data.availableSpins < 0 ||
+
+            typeof data.dailySpinUsed !== "boolean" ||
+
+            typeof data.isFirstSpin !== "boolean" ||
+
+            typeof data.canSpin !== "boolean" ||
+
+            data.availableSpins !==
+
+                data.freeSpins + (data.dailySpinUsed ? 0 : 1) ||
+
+            data.canSpin !== (data.availableSpins > 0)
+
+        ) {
+
+            throw new Error("Invalid spin status response");
+
+        }
+
+        spinStatus = {
+
+            day: data.day,
+
+            freeSpins: data.freeSpins,
+
+            dailySpinUsed: data.dailySpinUsed,
+
+            availableSpins: data.availableSpins,
+
+            isFirstSpin: data.isFirstSpin,
+
+            canSpin: data.canSpin
+
+        };
+
+    }
+
+
+    // ==============================
+    // GET SPIN STATUS API
+    // ==============================
+
+    async function loadSpinStatus() {
+
+        const data = await request("/api/spin/status");
+
+        applyStatus(data);
+
+    }
+
+
+    // ==============================
+    // LOAD BALANCE
+    // ==============================
+
     async function loadBalance() {
 
         const user = await request("/api/me");
 
-        document.getElementById("balance").textContent =
+        currentUserId =
+
+            user._id ||
+
+            user.id ||
+
+            currentUserId;
+
+        $("balance").textContent =
+
             format(user.points);
+
     }
 
-    // Check today's spin using transaction history
+
+    // ==============================
+    // LOAD SPIN HISTORY
+    // ==============================
+
     async function loadHistory() {
 
         const history = await request("/api/transactions");
 
+        if (!Array.isArray(history)) {
+
+            throw new Error("Invalid transaction history");
+
+        }
+
         const spins = history.filter(item =>
+
             item.kind === "spin"
+
         );
 
         const total = spins.reduce(
+
             (sum, item) => sum + Number(item.points || 0),
+
             0
+
         );
 
-        document.getElementById("totalWon").textContent =
-            format(total);
+        $("totalWon").textContent = format(total);
 
-        if (spins.some(item => item.day === pakistanDay())) {
-            markCompleted();
-        } else if (!completed) {
-            spinLeft.textContent = "1 DAILY SPIN";
-        }
+        $("totalSpins").textContent = format(spins.length);
+
     }
 
-    // Animate towards actual backend reward
-    async function animateSpin(points) {
+
+    // ==============================
+    // SPIN ANIMATION
+    // ==============================
+
+    async function animateSpin(points, mode) {
+
+        // Display correct board for actual spin type
+
+        updateRewardBoard(mode);
 
         cells.forEach(cell => {
-            cell.classList.remove("highlight", "winner");
-        });
 
-        const target = cells.findIndex(cell =>
-            Number(cell.dataset.prize) === points
-        );
+            cell.classList.remove(
 
-        if (target === -1) {
-            return;
-        }
+                "highlight",
 
-        const targetPosition = order.indexOf(target);
+                "winner"
 
-        const steps = order.length * 3 + targetPosition + 1;
-
-        for (let i = 0; i < steps; i++) {
-
-            cells.forEach(cell =>
-                cell.classList.remove("highlight")
             );
 
-            const current = order[i % order.length];
+        });
 
-            cells[current].classList.add("highlight");
+        const eligibleOrder = order.filter(index =>
 
-            const remaining = steps - i;
+            prizes[mode].includes(
 
-            const delay = remaining < 8
-                ? 80 + (8 - remaining) * 40
-                : 65;
+                Number(cells[index].dataset.prize)
 
-            await sleep(delay);
+            )
+
+        );
+
+        const target = eligibleOrder.find(index =>
+
+            Number(cells[index].dataset.prize) === points
+
+        );
+
+        if (target === undefined) {
+
+            throw new Error("Unexpected reward");
+
+        }
+
+        const targetPosition = eligibleOrder.indexOf(target);
+
+        const steps =
+
+            eligibleOrder.length * 3 +
+
+            targetPosition + 1;
+
+        const reducedMotion = window.matchMedia(
+
+            "(prefers-reduced-motion: reduce)"
+
+        ).matches;
+
+        if (!reducedMotion) {
+
+            for (let i = 0; i < steps; i++) {
+
+                cells.forEach(cell =>
+
+                    cell.classList.remove("highlight")
+
+                );
+
+                const current =
+
+                    eligibleOrder[i % eligibleOrder.length];
+
+                cells[current].classList.add("highlight");
+
+                const remaining = steps - i;
+
+                const delay = remaining < 5
+
+                    ? 100 + (5 - remaining) * 45
+
+                    : 65;
+
+                await sleep(delay);
+
+            }
+
         }
 
         cells.forEach(cell =>
+
             cell.classList.remove("highlight")
+
         );
 
         cells[target].classList.add("winner");
+
     }
 
-    // Start spin
+
+    // ==============================
+    // SHOW REWARD POPUP
+    // ==============================
+
+    function showRewardPopup(data) {
+
+        const points = Number(data.points);
+
+        const isJackpot =
+
+            data.spinType === "free" &&
+
+            points === 13000;
+
+        popup.querySelector(".popup-card")
+
+            .classList.toggle("jackpot", isJackpot);
+
+        $("popupTitle").textContent = isJackpot
+
+            ? "13,000 Point Bonus!"
+
+            : "Congratulations!";
+
+        $("popupAmount").textContent =
+
+            format(points) + " pts";
+
+        if (isJackpot) {
+
+            $("popupText").textContent =
+
+                "Your 13,000-point extra spin reward has been added to your real money balance. real money or redemption.";
+
+        } else if (data.isFirstSpin) {
+
+            $("popupText").textContent =
+
+                "Your first spin bonus has been added to your real money balance.";
+
+        } else if (data.spinType === "free") {
+
+            $("popupText").textContent =
+
+                "Your extra spin reward has been added to your real money balance.";
+
+        } else {
+
+            $("popupText").textContent =
+
+                "Your daily reward has been added to your real money balance.";
+
+        }
+
+        $("popupRemaining").textContent =
+
+            `Remaining spins: ${spinStatus.availableSpins}`;
+
+        result.textContent =
+
+            `You collected ${format(points)} real money!`;
+
+        popupOpen = true;
+
+        popup.classList.add("show");
+
+        $("closePopup").focus();
+
+    }
+
+
+    // ==============================
+    // START SPIN API
+    // ==============================
+
     async function startSpin() {
 
-        if (spinning || completed) return;
+        if (
+
+            spinning ||
+
+            loading ||
+
+            popupOpen ||
+
+            !spinStatus ||
+
+            !spinStatus.canSpin
+
+        ) {
+
+            return;
+
+        }
 
         spinning = true;
 
-        spinButton.disabled = true;
-        centerSpin.disabled = true;
-
         msg.textContent = "";
+
         result.textContent = "";
 
-        spinLeft.textContent = "SPINNING";
-
-        spinButton.innerHTML = `
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            Spinning...
-        `;
+        render();
 
         try {
 
-            // Reward is generated by backend
+            // Reward is generated only by backend
+
             const data = await request("/api/spin", {
+
                 method: "POST"
+
             });
 
             const points = Number(data.points);
 
-            markCompleted();
+            if (
 
-            if (!Number.isFinite(points) || points < 0) {
-                throw new Error("Invalid reward response");
+                data.success !== true ||
+
+                !["daily", "free"].includes(data.spinType)
+
+            ) {
+
+                throw new Error("Invalid spin response");
+
             }
 
-            await animateSpin(points);
+            // Actual spin type from backend
 
-            document.getElementById("popupAmount").textContent =
-                format(points) + " pkr";
+            const mode = data.spinType === "free"
 
-            result.textContent =
-                `You collected ${format(points)} real points!`;
+                ? "free"
 
-            popup.classList.add("show");
+                : data.isFirstSpin
+
+                    ? "first"
+
+                    : "daily";
+
+            // Validate reward according to spin type
+
+            if (!prizes[mode].includes(points)) {
+
+                throw new Error("Invalid reward response");
+
+            }
+
+            // Update remaining spins
+
+            applyStatus({
+
+                ...data,
+
+                isFirstSpin: false
+
+            });
+
+            updateCounters();
+
+            // Save spin history in local storage
+
+            saveSpin(data);
+
+            // Animate actual backend reward
+
+            await animateSpin(points, mode);
+
+            // Show reward popup
+
+            showRewardPopup(data);
+
+            // Refresh balance and history
 
             await Promise.allSettled([
+
                 loadBalance(),
+
                 loadHistory()
+
             ]);
 
         } catch (error) {
 
-            if (error.status === 409) {
+            msg.textContent = error.message;
 
-                markCompleted();
+            // Always refresh backend status after error
 
-                msg.textContent =
-                    "You have already used today's spin.";
+            try {
 
-            } else {
+                await loadSpinStatus();
 
-                msg.textContent = error.message;
+            } catch (statusError) {
+
+                spinStatus = null;
+
             }
+
+            await Promise.allSettled([
+
+                loadBalance(),
+
+                loadHistory()
+
+            ]);
 
         } finally {
 
             spinning = false;
 
-            if (!completed) {
+            render();
 
-                spinButton.disabled = false;
-                centerSpin.disabled = false;
-
-                spinLeft.textContent = "DAILY SPIN";
-
-                spinButton.innerHTML = `
-                    <i class="fa-solid fa-play"></i>
-                    Start Game
-                `;
-            }
         }
+
     }
 
-    spinButton.addEventListener("click", startSpin);
 
-    centerSpin.addEventListener("click", startSpin);
+    // ==============================
+    // REFRESH SPIN STATUS
+    // ==============================
 
-    document.getElementById("closePopup")
-        .addEventListener("click", () => {
+    async function refreshStatus() {
+
+        if (
+
+            spinning ||
+
+            loading ||
+
+            popupOpen
+
+        ) {
+
+            return;
+
+        }
+
+        loading = true;
+
+        render();
+
+        try {
+
+            await loadSpinStatus();
+
+            msg.textContent = "";
+
+        } catch (error) {
+
+            spinStatus = null;
+
+            msg.textContent = error.message;
+
+        } finally {
+
+            loading = false;
+
+            render();
+
+        }
+
+    }
+
+
+    // ==============================
+    // EVENT LISTENERS
+    // ==============================
+
+    spinButton.addEventListener(
+
+        "click",
+
+        startSpin
+
+    );
+
+    centerSpin.addEventListener(
+
+        "click",
+
+        startSpin
+
+    );
+
+    $("closePopup").addEventListener(
+
+        "click",
+
+        () => {
+
+            popupOpen = false;
 
             popup.classList.remove("show");
-        });
 
-    // Initial data loading
-    Promise.all([
-        loadBalance(),
-        loadHistory()
-    ]).catch(error => {
+            cells.forEach(cell => {
 
-        msg.textContent = error.message;
+                cell.classList.remove(
+
+                    "winner",
+
+                    "highlight"
+
+                );
+
+            });
+
+            render();
+
+            refreshStatus();
+
+        }
+
+    );
+
+
+    // ==============================
+    // REFRESH WHEN PAGE IS OPENED
+    // ==============================
+
+    window.addEventListener("focus", () => {
+
+        refreshStatus();
+
     });
+
+    document.addEventListener(
+
+        "visibilitychange",
+
+        () => {
+
+            if (!document.hidden) {
+
+                refreshStatus();
+
+            }
+
+        }
+
+    );
+
+
+    // ==============================
+    // AUTO REFRESH EVERY 30 SECONDS
+    // ==============================
+
+    setInterval(() => {
+
+        if (!document.hidden) {
+
+            refreshStatus();
+
+        }
+
+    }, 30000);
+
+
+    // ==============================
+    // PAKISTAN MIDNIGHT RESET
+    // ==============================
+
+    setInterval(() => {
+
+        if (
+
+            spinStatus &&
+
+            spinStatus.day !== pakistanDay() &&
+
+            !document.hidden
+
+        ) {
+
+            refreshStatus();
+
+        }
+
+    }, 5000);
+
+
+    // ==============================
+    // INITIAL DATA LOADING
+    // ==============================
+
+    async function init() {
+
+        loading = true;
+
+        render();
+
+        try {
+
+            await loadBalance();
+
+            await loadSpinStatus();
+
+            await loadHistory().catch(error => {
+
+                console.warn(error);
+
+            });
+
+        } catch (error) {
+
+            msg.textContent = error.message;
+
+        } finally {
+
+            loading = false;
+
+            render();
+
+        }
+
+    }
+
+    init();
 
 })();
 

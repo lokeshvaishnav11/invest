@@ -423,6 +423,8 @@ app.post(
         const planId =
             req.params.id || req.body.planId;
 
+        let freeSpins = 0;
+
         await mongoose.connection.transaction(
             async (session) => {
 
@@ -435,6 +437,9 @@ app.post(
                     throw new Error("Plan unavailable");
                 }
 
+                // Generate five virtual-point rewards
+                const rewards = generateFreeSpinRewards();
+
                 const user = await User.findOneAndUpdate(
                     {
                         _id: req.user.id,
@@ -444,16 +449,28 @@ app.post(
                     },
                     {
                         $inc: {
-                            points: -plan.cost
+                            points: -plan.cost,
+                            freeSpins: 5
+                        },
+
+                        $push: {
+                            freeSpinRewards: {
+                                $each: rewards
+                            }
                         }
                     },
-                    { session }
+                    {
+                        session,
+                        new: true
+                    }
                 );
 
                 if (!user) {
+
                     throw new Error(
                         "Not enough demo points"
                     );
+
                 }
 
                 await Enrollment.create(
@@ -469,15 +486,29 @@ app.post(
                     ],
                     { session }
                 );
+
+                freeSpins = Number(
+                    user.freeSpins || 0
+                );
+
             }
         );
 
         res.json({
-            ok: true
+
+            ok: true,
+
+            freeSpinsAdded: 5,
+
+            freeSpins,
+
+            message:
+                "Plan purchased successfully! You received 5 extra free spins."
+
         });
+
     })
 );
-
 
 // ==================================================
 // 10. USER PLAN AND REWARD HISTORY
@@ -627,6 +658,36 @@ app.get(
 );
 
 
+function generateFreeSpinRewards() {
+
+    const normalPrizes = [5, 10, 15];
+
+    const rewards = [13000];
+
+    // Four normal rewards
+    for (let i = 0; i < 4; i++) {
+
+        rewards.push(
+            normalPrizes[
+                crypto.randomInt(normalPrizes.length)
+            ]
+        );
+
+    }
+
+    // Randomly shuffle all five rewards
+    for (let i = rewards.length - 1; i > 0; i--) {
+
+        const j = crypto.randomInt(i + 1);
+
+        [rewards[i], rewards[j]] =
+            [rewards[j], rewards[i]];
+
+    }
+
+    return rewards;
+}
+
 // ==================================================
 // 14. ADMIN LOGIN
 // ==================================================
@@ -756,64 +817,241 @@ for (const kind of ["deposit", "withdraw"]) {
 // ==================================================
 // 16. SPIN API
 // ==================================================
-
 app.post(
     "/api/spin",
     auth,
     wrap(async (req, res) => {
 
-        const prizes = [5, 10, 20, 50];
+        const userId = req.user.id;
 
-        const points = prizes[
-            crypto.randomInt(prizes.length)
-        ];
+        const today = day();
+
+        let response;
 
         await mongoose.connection.transaction(
             async (session) => {
 
-                await Spin.create(
-                    [
-                        {
-                            user: req.user.id,
-                            day: day(),
-                            points
-                        }
-                    ],
-                    { session }
+                const user = await User.findById(
+                    userId
+                )
+                    .select("+freeSpinRewards")
+                    .session(session);
+
+                if (!user) {
+
+                    throw new Error("User not found");
+
+                }
+
+                let freeSpins = Number(
+                    user.freeSpins || 0
                 );
 
-                await User.updateOne(
-                    {
-                        _id: req.user.id
-                    },
-                    {
-                        $inc: {
-                            points
-                        }
-                    },
-                    { session }
-                );
+                // Check daily spin availability
+                const dailyAvailable =
+                    user.lastSpinDay !== today;
+
+                if (!dailyAvailable && freeSpins <= 0) {
+
+                    const error = new Error(
+                        "No spins available. Come back tomorrow."
+                    );
+
+                    error.status = 409;
+
+                    throw error;
+
+                }
+
+                // Check previous spin history
+                const previousSpin = user.firstSpinCompleted
+                    ? true
+                    : await Activity.exists({
+                        user: userId,
+                        kind: "spin"
+                    }).session(session);
+
+                const isFirstSpin = !previousSpin;
+
+                let points = 0;
+
+                let spinType = "daily";
+
+
+                // ==============================
+                // DAILY SPIN
+                // ==============================
+
+                if (dailyAvailable) {
+
+                    const prizes = isFirstSpin
+
+                        ? [200, 250, 300]
+
+                        : [5, 10, 20, 50];
+
+                    points = prizes[
+                        crypto.randomInt(prizes.length)
+                    ];
+
+                    user.lastSpinDay = today;
+
+                    spinType = "daily";
+
+                }
+
+
+                // ==============================
+                // EXTRA FREE SPIN
+                // ==============================
+
+                else {
+
+                    spinType = "free";
+
+                    if (
+                        !user.freeSpinRewards ||
+                        user.freeSpinRewards.length !== freeSpins
+                    ) {
+
+                        const error = new Error(
+                            "Extra spin rewards require synchronization."
+                        );
+
+                        error.status = 409;
+
+                        throw error;
+
+                    }
+
+                    points = user.freeSpinRewards.shift();
+
+                    freeSpins -= 1;
+
+                }
+
+
+                // ==============================
+                // UPDATE USER
+                // ==============================
+
+                user.freeSpins = freeSpins;
+
+                user.firstSpinCompleted = true;
+
+                user.points += points;
+
+                await user.save({ session });
+
+
+                // ==============================
+                // SAVE ACTIVITY
+                // ==============================
 
                 await Activity.create(
                     [
                         {
-                            user: req.user.id,
+                            user: userId,
                             kind: "spin",
                             points,
-                            day: day()
+                            day: today
                         }
                     ],
                     { session }
                 );
+
+
+                // ==============================
+                // API RESPONSE
+                // ==============================
+
+                response = {
+
+                    success: true,
+
+                    userId,
+
+                    points,
+
+                    spinType,
+
+                    isJackpot:
+                        spinType === "free" &&
+                        points === 13000,
+
+                    isFirstSpin:
+                        spinType === "daily" &&
+                        isFirstSpin,
+
+                    day: today,
+
+                    freeSpins,
+
+                    dailySpinUsed: true,
+
+                    availableSpins: freeSpins,
+
+                    canSpin: freeSpins > 0
+
+                };
+
             }
         );
 
-        res.json({
-            points
-        });
+        res.json(response);
+
     })
 );
 
+
+
+app.get(
+    "/api/spin/status",
+    auth,
+    wrap(async (req, res) => {
+
+        const today = day();
+
+        const user = await User.findById(
+            req.user.id
+        );
+
+        if (!user) {
+
+            return res.status(404).json({
+                error: "User not found"
+            });
+
+        }
+
+        const freeSpins = Number(
+            user.freeSpins || 0
+        );
+
+        const dailySpinUsed =
+            user.lastSpinDay === today;
+
+        const availableSpins =
+            freeSpins + (dailySpinUsed ? 0 : 1);
+
+        const previousSpin = user.firstSpinCompleted
+            ? true
+            : await Activity.exists({
+                user: user.id,
+                kind: "spin"
+            });
+
+        res.json({
+            day: today,
+            freeSpins,
+            dailySpinUsed,
+            availableSpins,
+            isFirstSpin: !previousSpin,
+            canSpin: availableSpins > 0
+        });
+
+    })
+);
 
 // ==================================================
 // 17. TRANSACTION HISTORY
@@ -1312,7 +1550,7 @@ app.post("/api/payment/create", auth, async (req, res) => {
     try {
         const amount = Number(req.body.amount);
         const method = req.body.method;
-        const minAmount = parseInt(process.env.MINIMUM_MONEY) || 1;
+        const minAmount = 500 || 1;
 
         if (!Number.isSafeInteger(amount) || amount < minAmount) {
             return res.status(400).json({

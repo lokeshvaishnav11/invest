@@ -51,7 +51,35 @@ module.exports = {
         points: {
             ...integer,
             default: 0
-        }
+        },
+      freeSpins: {
+    type: Number,
+    default: 0,
+    min: 0,
+    validate: Number.isSafeInteger
+},
+
+lastSpinDay: {
+    type: String,
+    default: null
+},
+
+firstSpinCompleted: {
+    type: Boolean,
+    default: false
+},
+
+freeSpinRewards: {
+    type: [Number],
+    default: [],
+    validate: {
+        validator: rewards =>
+            rewards.every(n =>
+                [5, 10, 15, 13000].includes(n)
+            ),
+        message: "Invalid spin reward"
+    }
+}
 
     }),
 
