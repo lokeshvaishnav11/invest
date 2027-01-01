@@ -1550,7 +1550,7 @@ app.post("/api/payment/create", auth, async (req, res) => {
     try {
         const amount = Number(req.body.amount);
         const method = req.body.method;
-        const minAmount = 500 || 1;
+        const minAmount = 800 || 1;
 
         if (!Number.isSafeInteger(amount) || amount < minAmount) {
             return res.status(400).json({
